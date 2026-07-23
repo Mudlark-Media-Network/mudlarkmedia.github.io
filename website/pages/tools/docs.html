@@ -3,21 +3,28 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="mudlark-tier" content="1">
-<title>Evidence Shelf — Mudlark Media</title>
-<meta name="description" content="A general-purpose reference shelf: labelled links and notes for a project. Works standalone or as the docs node of a project.">
+<meta name="mudlark-tier" content="4">
+<title>Archive — Mudlark Media</title>
+<meta name="description" content="Upload any kind of file — from a PDF to a music video. Files live in Google Drive; the index is shared live. Works standalone or as the Archive of a project.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 
-<!-- Dual-mode node. v1 keeps an annotated reference list (label + URL/note)
-     in localStorage per project. The Firebase upgrade lists the project's
-     uploaded files from projects/<id>/docs (where the Mind Map stores them). -->
+<!-- ARCHIVE node (Workspace Hub).
+     Storage split: the file BYTES go to Google Drive via the Drive API
+     (drive.file scope — the app only ever sees files it creates); the file
+     INDEX (name, Drive link, size, type, uploader) lives in Firebase RTDB at
+     projects/<id>/docs so the listing is shared live. Only the uploader signs
+     in with Google; viewers follow public share links, no account needed. -->
+
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
 
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   :root {
     --bg:#14110f; --bar:#1c1815; --card:#221d19; --line:rgba(255,255,255,.10);
     --ink:#ece5d2; --ink-soft:#9c9583; --ink-mute:#6b625a;
-    --gold:#c0835e; --gold-line:rgba(192,131,94,.5);
+    --gold:#c0835e; --gold-line:rgba(192,131,94,.5); --green:#6f9e5a; --red:#d98a6a;
     --mono:ui-monospace,'Cascadia Code','Azeret Mono',monospace; --sans:system-ui,sans-serif;
   }
   html,body{height:100%;background:var(--bg);color:var(--ink);font-family:var(--sans);}
@@ -27,88 +34,239 @@
   .bar h1{font-size:14px;font-weight:600;}
   .home-link{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-mute);text-decoration:none;padding:6px 10px;border:1px solid var(--line);border-radius:3px;transition:color .15s,border-color .15s;}
   .home-link:hover{color:var(--ink);border-color:var(--gold-line);}
+  .signin{margin-left:auto;font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;color:var(--ink-mute);}
+  .signin b{color:var(--green);}
   .mudlark-embedded .bar{display:none;}
 
-  .wrap{flex:1 1 auto;overflow:auto;padding:20px;max-width:820px;width:100%;margin:0 auto;}
-  .add{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap;}
-  .add input{background:var(--bg);border:1px solid var(--line);border-radius:4px;color:var(--ink);padding:9px 11px;font-size:13px;font-family:var(--sans);outline:none;}
-  .add input:focus{border-color:var(--gold-line);}
-  .add .label{flex:0 0 200px;} .add .url{flex:1 1 240px;}
-  .add button{background:var(--gold);color:var(--bg);border:none;border-radius:4px;padding:0 16px;font-size:13px;font-family:var(--mono);letter-spacing:.08em;text-transform:uppercase;cursor:pointer;}
+  .wrap{flex:1 1 auto;overflow:auto;padding:18px;max-width:900px;width:100%;margin:0 auto;}
+
+  .dropzone{border:1.5px dashed var(--line);border-radius:8px;padding:26px 20px;text-align:center;transition:border-color .15s,background .15s;margin-bottom:16px;}
+  .dropzone.drag{border-color:var(--gold);background:rgba(192,131,94,.06);}
+  .dropzone p{font-size:14px;color:var(--ink-soft);margin-bottom:12px;}
+  .dropzone .hint{font-family:var(--mono);font-size:10px;color:var(--ink-mute);margin-top:10px;letter-spacing:.04em;}
+  .choose{background:var(--gold);color:var(--bg);border:none;border-radius:4px;padding:9px 18px;font-size:13px;font-family:var(--sans);cursor:pointer;}
+  .choose:hover{background:var(--ink);}
+
+  .uploads{display:flex;flex-direction:column;gap:8px;margin-bottom:16px;}
+  .up{background:var(--card);border:1px solid var(--line);border-radius:5px;padding:9px 12px;position:relative;overflow:hidden;}
+  .up .un{font-size:13px;color:var(--ink);}
+  .up .us{font-family:var(--mono);font-size:10px;color:var(--ink-mute);margin-top:3px;}
+  .up .ubar{position:absolute;left:0;bottom:0;height:2px;background:var(--gold);width:0;transition:width .2s;}
+  .up.err{border-color:var(--red);} .up.err .us{color:var(--red);}
 
   .list{display:flex;flex-direction:column;gap:8px;}
-  .item{display:flex;align-items:baseline;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:5px;padding:12px 14px;}
-  .item .n{font-family:var(--mono);font-size:11px;color:var(--ink-mute);flex:0 0 auto;}
-  .item .body{flex:1 1 auto;min-width:0;}
-  .item .lbl{font-size:14px;color:var(--ink);}
-  .item .ref{display:block;font-size:12px;color:var(--gold);text-decoration:none;word-break:break-all;margin-top:2px;}
-  .item .ref:hover{text-decoration:underline;}
-  .item .note{font-size:12px;color:var(--ink-soft);margin-top:2px;}
-  .item .del{font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);background:transparent;border:1px solid var(--line);border-radius:3px;padding:4px 8px;cursor:pointer;flex:0 0 auto;}
-  .item .del:hover{color:#d98a6a;border-color:#d98a6a;}
-  .empty{color:var(--ink-mute);font-style:italic;font-size:13px;padding:20px 2px;}
+  .file{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:5px;padding:11px 13px;}
+  .file .ic{font-family:var(--mono);font-size:8px;letter-spacing:.06em;color:var(--bg);background:var(--ink-soft);border-radius:2px;padding:3px 5px;flex:0 0 auto;text-transform:uppercase;}
+  .file .ic.vid{background:var(--gold);} .file .ic.aud{background:var(--green);} .file .ic.img{background:#7a9ec0;}
+  .file .fbody{flex:1 1 auto;min-width:0;}
+  .file .fn{font-size:14px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .file .fn a{color:var(--ink);text-decoration:none;} .file .fn a:hover{color:var(--gold);}
+  .file .fm{font-family:var(--mono);font-size:10px;color:var(--ink-mute);margin-top:2px;}
+  .file .open{font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--gold);text-decoration:none;border:1px solid var(--gold-line);border-radius:3px;padding:5px 9px;flex:0 0 auto;}
+  .file .open:hover{background:var(--gold);color:var(--bg);}
+  .file .rm{font-family:var(--mono);font-size:9px;color:var(--ink-mute);background:none;border:1px solid var(--line);border-radius:3px;padding:5px 8px;cursor:pointer;flex:0 0 auto;}
+  .file .rm:hover{color:var(--red);border-color:var(--red);}
+  .empty{color:var(--ink-mute);font-style:italic;font-size:13px;padding:22px 4px;text-align:center;}
+  .note{font-family:var(--mono);font-size:10px;color:var(--ink-mute);margin-top:14px;line-height:1.5;}
 </style>
 </head>
 <body>
 
   <div class="bar">
     <a class="home-link" href="/website/pages/tools.html">&#8592; Tools</a>
-    <h1>Evidence Shelf</h1>
+    <h1>Archive</h1>
+    <span class="signin" id="signin">Sign in on first upload</span>
   </div>
 
   <div class="wrap">
-    <div class="add">
-      <input class="label" id="in-label" placeholder="Label (e.g. Court record)">
-      <input class="url" id="in-url" placeholder="URL or note">
-      <button id="add-btn">Add</button>
+    <div class="dropzone" id="dz">
+      <p>Drop files here, or</p>
+      <button class="choose" id="choose">Choose files</button>
+      <input type="file" id="file-input" multiple hidden>
+      <p class="hint">Any file — PDF to music video. Stored in Google Drive, shared by link.</p>
     </div>
-    <div class="list" id="list"></div>
+    <div class="uploads" id="uploads"></div>
+    <div class="list" id="list"><div class="empty">Loading…</div></div>
+    <p class="note" id="note"></p>
   </div>
 
 <script>
 (function () {
   'use strict';
+
+  // ---- config ----
+  var FIREBASE_CONFIG = {
+    apiKey: "AIzaSyAsNxhW4pnot_51DogHB4_P7pnRaDsZh7k",
+    authDomain: "mudlark-media-live-collab.firebaseapp.com",
+    projectId: "mudlark-media-live-collab",
+    storageBucket: "mudlark-media-live-collab.appspot.com",
+    databaseURL: "https://mudlark-media-live-collab-default-rtdb.firebaseio.com"
+  };
+  var DRIVE_CLIENT_ID = "842430875051-4pj71d001e5tefakhkt33kjl169711st.apps.googleusercontent.com";
+  var DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.file";
+  var ARCHIVE_FOLDER_NAME = "Mudlark Media Archive";
+
   var params = new URLSearchParams(location.search);
   var embedded = params.get('embed') === '1';
   var projectId = (params.get('b') || 'default').replace(/[^a-z0-9-]/gi, '_');
   if (embedded) document.documentElement.classList.add('mudlark-embedded');
 
-  var key = 'mudlark_docs_' + projectId;
-  var items = load();
-  function load(){ try { return JSON.parse(localStorage.getItem(key)) || []; } catch(e){ return []; } }
-  function save(){ localStorage.setItem(key, JSON.stringify(items)); dirty(); }
+  var myName = localStorage.getItem('collab_username') || 'Mudlark';
 
-  var list = document.getElementById('list');
-  var inLabel = document.getElementById('in-label');
-  var inUrl = document.getElementById('in-url');
+  // ---- firebase (index) ----
+  var docsRef = null;
+  try {
+    firebase.initializeApp(FIREBASE_CONFIG);
+    docsRef = firebase.database().ref('projects/' + projectId + '/docs');
+    docsRef.on('value', function (snap) { render(snap.val() || {}); },
+      function (err) { showNote('Index read failed: ' + err.message + ' (works on the live site).'); });
+  } catch (e) { showNote('Firebase unavailable: ' + e.message); }
 
-  function isUrl(s){ return /^https?:\/\//i.test(s); }
+  // ---- google drive (bytes) ----
+  var tokenClient = null, accessToken = null, tokenExpiry = 0, folderId = localStorage.getItem('mudlark_archive_folder') || null;
 
-  function render(){
+  function gisReady() { return window.google && google.accounts && google.accounts.oauth2; }
+  (function waitGis(n){
+    if (gisReady()) {
+      tokenClient = google.accounts.oauth2.initTokenClient({ client_id: DRIVE_CLIENT_ID, scope: DRIVE_SCOPE, callback: function(){} });
+    } else if (n < 100) { setTimeout(function(){ waitGis(n+1); }, 100); }
+  })(0);
+
+  function getToken() {
+    return new Promise(function (resolve, reject) {
+      if (accessToken && Date.now() < tokenExpiry) return resolve(accessToken);
+      if (!tokenClient) return reject(new Error('Google sign-in not ready yet — try again in a moment.'));
+      tokenClient.callback = function (resp) {
+        if (resp.error) return reject(new Error(resp.error));
+        accessToken = resp.access_token;
+        tokenExpiry = Date.now() + (resp.expires_in * 1000) - 60000;
+        setSignedIn(true);
+        resolve(accessToken);
+      };
+      tokenClient.requestAccessToken({ prompt: '' });
+    });
+  }
+
+  function driveFetch(url, opts) {
+    opts = opts || {}; opts.headers = opts.headers || {};
+    opts.headers.Authorization = 'Bearer ' + accessToken;
+    return fetch(url, opts).then(function (r) {
+      if (!r.ok) return r.text().then(function (t) { throw new Error('Drive ' + r.status + ': ' + t.slice(0, 160)); });
+      return r.json();
+    });
+  }
+
+  function ensureFolder() {
+    if (folderId) return Promise.resolve(folderId);
+    var q = encodeURIComponent("name='" + ARCHIVE_FOLDER_NAME + "' and mimeType='application/vnd.google-apps.folder' and trashed=false");
+    return driveFetch('https://www.googleapis.com/drive/v3/files?q=' + q + '&fields=files(id,name)&spaces=drive')
+      .then(function (d) {
+        if (d.files && d.files.length) return d.files[0].id;
+        return driveFetch('https://www.googleapis.com/drive/v3/files', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name: ARCHIVE_FOLDER_NAME, mimeType: 'application/vnd.google-apps.folder' })
+        }).then(function (f) { return f.id; });
+      })
+      .then(function (id) { folderId = id; localStorage.setItem('mudlark_archive_folder', id); return id; });
+  }
+
+  function uploadOne(file, ui) {
+    return ensureFolder().then(function (fid) {
+      // 1. open a resumable session
+      return fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id,name,mimeType,size,webViewLink,webContentLink', {
+        method: 'POST',
+        headers: { Authorization: 'Bearer ' + accessToken, 'Content-Type': 'application/json; charset=UTF-8' },
+        body: JSON.stringify({ name: file.name, parents: [fid] })
+      });
+    }).then(function (sess) {
+      if (!sess.ok) throw new Error('Could not start upload (' + sess.status + ')');
+      var uploadUrl = sess.headers.get('Location');
+      // 2. PUT the bytes with progress
+      return new Promise(function (resolve, reject) {
+        var xhr = new XMLHttpRequest();
+        xhr.open('PUT', uploadUrl);
+        xhr.setRequestHeader('Content-Type', file.type || 'application/octet-stream');
+        xhr.upload.onprogress = function (e) { if (e.lengthComputable) ui.bar.style.width = Math.round(e.loaded / e.total * 100) + '%'; };
+        xhr.onload = function () { (xhr.status >= 200 && xhr.status < 300) ? resolve(JSON.parse(xhr.responseText)) : reject(new Error('Upload failed (' + xhr.status + ')')); };
+        xhr.onerror = function () { reject(new Error('Network error during upload')); };
+        xhr.send(file);
+      });
+    }).then(function (info) {
+      // 3. make it link-shareable, then 4. index it in firebase
+      return driveFetch('https://www.googleapis.com/drive/v3/files/' + info.id + '/permissions', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ role: 'reader', type: 'anyone' })
+      }).then(function () {
+        return docsRef.push({
+          name: info.name, fileId: info.id,
+          link: info.webViewLink || ('https://drive.google.com/file/d/' + info.id + '/view'),
+          mime: info.mimeType || file.type || '', size: Number(info.size || file.size || 0),
+          by: myName, at: firebase.database.ServerValue.TIMESTAMP
+        });
+      });
+    });
+  }
+
+  // ---- upload orchestration ----
+  function handleFiles(files) {
+    if (!files || !files.length) return;
+    getToken().then(function () {
+      [].forEach.call(files, function (file) {
+        var ui = addUploadRow(file);
+        uploadOne(file, ui).then(function () { ui.el.remove(); dirty(); })
+          .catch(function (err) { ui.el.classList.add('err'); ui.sub.textContent = err.message; });
+      });
+    }).catch(function (err) { showNote(err.message); });
+  }
+
+  function addUploadRow(file) {
+    var el = document.createElement('div'); el.className = 'up';
+    var n = document.createElement('div'); n.className = 'un'; n.textContent = file.name;
+    var s = document.createElement('div'); s.className = 'us'; s.textContent = 'Uploading · ' + fmtSize(file.size);
+    var bar = document.createElement('div'); bar.className = 'ubar';
+    el.appendChild(n); el.appendChild(s); el.appendChild(bar);
+    document.getElementById('uploads').appendChild(el);
+    return { el: el, sub: s, bar: bar };
+  }
+
+  // ---- render index ----
+  function render(items) {
+    var list = document.getElementById('list');
+    var keys = Object.keys(items);
+    if (!keys.length) { list.innerHTML = '<div class="empty">No files yet. Drop one above.</div>'; return; }
+    keys.sort(function (a, b) { return (items[b].at || 0) - (items[a].at || 0); });
     list.innerHTML = '';
-    if (!items.length){ var e=document.createElement('div'); e.className='empty'; e.textContent='No references yet. Add a labelled link or note above.'; list.appendChild(e); return; }
-    items.forEach(function(it, idx){
-      var row = document.createElement('div'); row.className='item';
-      var n = document.createElement('span'); n.className='n'; n.textContent = String(idx+1).padStart(2,'0'); row.appendChild(n);
-      var body = document.createElement('div'); body.className='body';
-      var lbl = document.createElement('div'); lbl.className='lbl'; lbl.textContent = it.label || '(untitled)'; body.appendChild(lbl);
-      if (it.ref && isUrl(it.ref)) { var a=document.createElement('a'); a.className='ref'; a.href=it.ref; a.target='_blank'; a.rel='noopener noreferrer'; a.textContent=it.ref; body.appendChild(a); }
-      else if (it.ref) { var nt=document.createElement('div'); nt.className='note'; nt.textContent=it.ref; body.appendChild(nt); }
-      row.appendChild(body);
-      var del=document.createElement('button'); del.className='del'; del.textContent='Remove'; del.addEventListener('click', function(){ items.splice(idx,1); save(); render(); });
-      row.appendChild(del);
+    keys.forEach(function (k) {
+      var d = items[k];
+      var row = document.createElement('div'); row.className = 'file';
+      var ic = document.createElement('span'); ic.className = 'ic ' + typeClass(d.mime, d.name); ic.textContent = extOf(d.name, d.mime); row.appendChild(ic);
+      var body = document.createElement('div'); body.className = 'fbody';
+      var fn = document.createElement('div'); fn.className = 'fn';
+      var a = document.createElement('a'); a.href = d.link; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = d.name; fn.appendChild(a);
+      var fm = document.createElement('div'); fm.className = 'fm'; fm.textContent = fmtSize(d.size) + ' · ' + (d.by || 'anon');
+      body.appendChild(fn); body.appendChild(fm); row.appendChild(body);
+      var open = document.createElement('a'); open.className = 'open'; open.href = d.link; open.target = '_blank'; open.rel = 'noopener noreferrer'; open.textContent = 'Open'; row.appendChild(open);
+      var rm = document.createElement('button'); rm.className = 'rm'; rm.textContent = 'Remove';
+      rm.addEventListener('click', function () { if (docsRef) docsRef.child(k).remove(); dirty(); });
+      row.appendChild(rm);
       list.appendChild(row);
     });
   }
 
-  function add(){
-    var label=inLabel.value.trim(), ref=inUrl.value.trim();
-    if (!label && !ref) return;
-    items.push({label:label, ref:ref}); inLabel.value=''; inUrl.value=''; save(); render();
-  }
-  document.getElementById('add-btn').addEventListener('click', add);
-  inUrl.addEventListener('keydown', function(e){ if(e.key==='Enter') add(); });
-  inLabel.addEventListener('keydown', function(e){ if(e.key==='Enter') inUrl.focus(); });
+  // ---- helpers ----
+  function fmtSize(n) { n = Number(n) || 0; if (n < 1024) return n + ' B'; if (n < 1048576) return (n/1024).toFixed(0) + ' KB'; if (n < 1073741824) return (n/1048576).toFixed(1) + ' MB'; return (n/1073741824).toFixed(2) + ' GB'; }
+  function extOf(name, mime) { var m = (name||'').match(/\.([a-z0-9]{1,5})$/i); if (m) return m[1]; if (/pdf/.test(mime)) return 'pdf'; if (/video/.test(mime)) return 'vid'; if (/audio/.test(mime)) return 'aud'; if (/image/.test(mime)) return 'img'; return 'file'; }
+  function typeClass(mime, name) { var s = (mime||'') + ' ' + (name||''); if (/video|\.mp4|\.mov|\.webm/i.test(s)) return 'vid'; if (/audio|\.mp3|\.wav|\.m4a/i.test(s)) return 'aud'; if (/image|\.jpg|\.jpeg|\.png|\.gif|\.webp/i.test(s)) return 'img'; return ''; }
+  function setSignedIn(v) { document.getElementById('signin').innerHTML = v ? 'Signed in · <b>ready to upload</b>' : 'Sign in on first upload'; }
+  function showNote(msg) { document.getElementById('note').textContent = msg; }
+
+  // ---- dropzone ----
+  var dz = document.getElementById('dz'), input = document.getElementById('file-input');
+  document.getElementById('choose').addEventListener('click', function () { input.click(); });
+  input.addEventListener('change', function () { handleFiles(input.files); input.value = ''; });
+  ['dragenter','dragover'].forEach(function(ev){ dz.addEventListener(ev, function(e){ e.preventDefault(); dz.classList.add('drag'); }); });
+  ['dragleave','drop'].forEach(function(ev){ dz.addEventListener(ev, function(e){ e.preventDefault(); dz.classList.remove('drag'); }); });
+  dz.addEventListener('drop', function (e) { handleFiles(e.dataTransfer.files); });
 
   // ---- socket ----
   var HOST = location.origin, dt;
@@ -116,7 +274,6 @@
   function dirty(){ clearTimeout(dt); dt=setTimeout(function(){post({type:'mudlark:dirty'});},300); }
   window.addEventListener('message', function(e){ if(e.origin!==HOST) return; var d=e.data||{}; if(d.type==='mudlark:ping') post({type:'mudlark:pong'}); });
 
-  render();
   post({ type:'mudlark:node-ready' });
 })();
 </script>
