@@ -1622,7 +1622,7 @@
   </div>
 
   <div id="welcome" class="hidden">
-    <div class="guide" role="dialog" aria-label="Desmata guide">
+    <div class="guide" role="dialog" aria-label="Mind Map guide">
       <div class="guide-head">
         <div class="guide-brand"><span class="dot"></span>DESMATA LINK</div>
         <button id="guide-site-btn" aria-label="Back to Mudlark Media site">&#8592; SITE</button>
@@ -1642,7 +1642,7 @@
             <div class="gx-pin p1"><svg width="100%" height="100%" viewBox="0 0 20 24" preserveAspectRatio="none"><polygon class="pg" points="10,24 0,0 20,0"></polygon><polygon class="pf" points="10,24 0,0 20,0"></polygon></svg></div>
             <div class="gx-pin p2"><svg width="100%" height="100%" viewBox="0 0 20 24" preserveAspectRatio="none"><polygon class="pg" points="10,24 0,0 20,0"></polygon><polygon class="pf" points="10,24 0,0 20,0"></polygon></svg></div>
             <div class="gx-pin p3"><svg width="100%" height="100%" viewBox="0 0 20 24" preserveAspectRatio="none"><polygon class="pg" points="10,24 0,0 20,0"></polygon><polygon class="pf" points="10,24 0,0 20,0"></polygon></svg></div>
-            <div class="gx-node"><span class="nt">Desmata Link</span><span class="nd"></span></div>
+            <div class="gx-node"><span class="nt">Mind Map</span><span class="nd"></span></div>
           </div>
 
           <!-- 1 · pan & zoom -->
@@ -3907,7 +3907,7 @@
     // Each step pairs an animated demo (the matching .gx-sN scene, which SHOWS
     // the control) with written copy (the caption, which EXPLAINS it).
     const guideSteps = [
-      { title: 'Welcome to Desmata Link',
+      { title: 'Welcome to Mind Map',
         desc: 'An interactive geographic mind-map. Drop pins on real places, write nodes, and draw connections. Everything is anchored to actual lat/lng coordinates on a live tile map.' },
       { title: 'Move around',
         desc: 'Hold the <kbd>right mouse button</kbd> and drag to pan. <kbd>Scroll</kbd> to zoom in and out. Elements stay anchored to their coordinates and scale as you move.' },
@@ -4868,7 +4868,7 @@
 
       const putUrl = `https://api.github.com/repos/${owner}/${repo}/contents/${path}`;
       const body = {
-        message: "Update board state via Desmata Link",
+        message: "Update board state via Mind Map",
         content: btoa(unescape(encodeURIComponent(contentText))),
         sha: sha
       };
@@ -4973,11 +4973,11 @@
         if (res.ok) {
           const data = await res.json();
           if (data.state === 'active') isMudlarkMember = true;
-          console.log('[Desmata] org membership:', data.state, '/', data.role);
+          console.log('[Mindmap] org membership:', data.state, '/', data.role);
         } else {
-          console.warn('[Desmata] org membership check failed:', res.status, await res.text());
+          console.warn('[Mindmap] org membership check failed:', res.status, await res.text());
         }
-      } catch (e) { console.warn('[Desmata] org membership error:', e); }
+      } catch (e) { console.warn('[Mindmap] org membership error:', e); }
 
       // (b) Fallback: anyone with push/admin access to the repo is authorized to
       //     commit (repo owners, org members, direct collaborators). This is the
@@ -4990,14 +4990,14 @@
             const data = await res.json();
             const p = data.permissions || {};
             if (p.push || p.admin || p.maintain) isMudlarkMember = true;
-            console.log('[Desmata] repo permissions:', JSON.stringify(p));
+            console.log('[Mindmap] repo permissions:', JSON.stringify(p));
           } else {
-            console.warn('[Desmata] repo permission check failed:', res.status, await res.text());
+            console.warn('[Mindmap] repo permission check failed:', res.status, await res.text());
           }
-        } catch (e) { console.warn('[Desmata] repo permission error:', e); }
+        } catch (e) { console.warn('[Mindmap] repo permission error:', e); }
       }
 
-      console.log('[Desmata] authorized to commit:', isMudlarkMember, '(user:', githubUsername + ')');
+      console.log('[Mindmap] authorized to commit:', isMudlarkMember, '(user:', githubUsername + ')');
       updateCommitAvailabilityUI();
       return isMudlarkMember;
     }
@@ -5066,7 +5066,7 @@
     // PUT base64 content to a path (create or update). Returns committed metadata.
     async function githubPutFile(path, base64Content, message) {
       const sha = await githubGetSha(path);
-      const body = { message: message || `Desmata Link: ${path}`, content: base64Content, branch: GITHUB_BRANCH };
+      const body = { message: message || `Mind Map: ${path}`, content: base64Content, branch: GITHUB_BRANCH };
       if (sha) body.sha = sha;
       const res = await fetch(
         `https://api.github.com/repos/${GITHUB_REPO}/contents/${ghEncodePath(path)}`,
@@ -5188,7 +5188,7 @@
       }
       myProvider = provider;
 
-      console.log('[Desmata] updateAuthUI →',
+      console.log('[Mindmap] updateAuthUI →',
         { firebaseUser: !!fbUser, gitHubToken: !!gitHubToken, provider, signedIn });
 
       if (signedIn) {

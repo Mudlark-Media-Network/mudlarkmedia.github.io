@@ -8,7 +8,7 @@
 <meta property="og:type"        content="website">
 <meta property="og:site_name"   content="Mudlark Media">
 <meta property="og:title"       content="Tools — Mudlark Media">
-<meta property="og:description" content="Defensive utilities anyone can use for any purpose. Spines that host their own tools, and standalone tools that work anywhere.">
+<meta property="og:description" content="Defensive utilities anyone can use for any purpose. Workspaces that hold several tools at once, and single tools that stand on their own.">
 <meta property="og:url"         content="https://www.mudlarkmedia.net/website/pages/tools.html">
 <meta property="og:image"       content="https://www.mudlarkmedia.net/og-image.svg">
 <!-- Twitter Card -->
@@ -21,7 +21,7 @@
 <meta name="theme-color"     content="#211d1b">
 <link rel="canonical"        href="https://www.mudlarkmedia.net/website/pages/tools.html">
 <title>Tools &mdash; Mudlark Media</title>
-<meta name="description" content="Defensive utilities anyone can use for any purpose. Spines that host their own tools, and standalone tools that work anywhere.">
+<meta name="description" content="Defensive utilities anyone can use for any purpose. Workspaces that hold several tools at once, and single tools that stand on their own.">
 
 <script>
 (function(){
@@ -39,17 +39,13 @@
 <style>
 .tools-intro { font-family: var(--serif-b); font-size: 16px; line-height: 1.6; color: var(--ink-soft); max-width: 64ch; padding: 32px 0 8px; }
 
-/* ── section label ── */
-.tools-sec { margin-top: 44px; }
-.tools-sec-label { font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;
-  color: var(--ink-mute); margin-bottom: 16px; display: flex; align-items: center; gap: 12px; }
-.tools-sec-label::after { content: ''; flex: 1; height: 1px; background: var(--rule); }
+.tools-sec { margin-top: 28px; }
+.tools-rule { border: none; border-top: 1px solid var(--rule); margin: 44px 0 0; }
 
 /* ── tags ── */
 .tags { display: flex; align-items: center; gap: 9px; margin-bottom: 12px; flex-wrap: wrap;
   font-family: var(--mono); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; }
 .badge { padding: 3px 9px; border: 1px solid var(--rule-on); border-radius: 2px; color: var(--ink-soft); }
-.badge.spine { color: var(--c-3); border-color: color-mix(in srgb, var(--c-3) 50%, transparent); }
 .badge.t1 { color: var(--ink-soft); }
 .badge.t2 { color: var(--c-3); border-color: color-mix(in srgb, var(--c-3) 45%, transparent); }
 .st { color: var(--ink-mute); }
@@ -81,9 +77,9 @@
 
 /* ══════ ANIMATED MINI-SCREEN — condensed replica of the real hub ══════
    App's own dark palette so it reads as a screenshot. Three scenes crossfade on
-   a loop, telling the three-part story: upload documents → plot them on the
-   Desmata Link mind map → ask for help or help someone else. The tab strip and
-   the live count strip stay constant; only the body cycles. */
+   a loop, telling the three-part story: upload to the Archive → build the mind
+   map → give and get help in the task manager. The tab strip and the live count
+   strip stay constant; only the body cycles. */
 .screen {
   --a-bg:#14110f; --a-bar:#1c1815; --a-panel:#1a1613; --a-card:#221d19;
   --a-line:rgba(255,255,255,.10); --a-ink:#ece5d2; --a-soft:#9c9583; --a-mute:#6b625a;
@@ -116,7 +112,7 @@
 
 .s-ph { font-family: var(--mono); font-size: 6.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--a-mute); margin-bottom: 7px; }
 
-/* scene 1 — documents */
+/* scene 1 — archive */
 .s-rows { list-style: none; display: flex; flex-direction: column; gap: 5px; }
 .s-rows li { position: relative; font-size: 8px; color: var(--a-soft); background: var(--a-card); border-radius: 3px;
   padding: 5px 7px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 6px; }
@@ -126,22 +122,19 @@
 .uploading .upbar { position: absolute; left: 0; bottom: 0; height: 2px; background: var(--a-gold); width: 10%; animation: pmUp 12s ease-in-out infinite; }
 @keyframes pmUp { 0%{width:8%} 20%{width:100%} 100%{width:100%} }
 
-/* scene 2 — Desmata Link mind map */
+/* scene 2 — mind map */
 .g-svg { width: 100%; height: 100%; display: block; }
 .g-svg .ge { stroke: rgba(192,131,94,.4); stroke-width: 1; }
 .g-svg .nd { fill: var(--a-card); stroke: var(--a-line); stroke-width: 1; }
 .g-svg .nd.hub { stroke: rgba(192,131,94,.6); animation: pmHub 2.6s ease-in-out infinite; }
 .g-svg .lb { fill: var(--a-soft); font-family: var(--mono); font-size: 7px; }
-.g-svg .lb.hubk { fill: var(--a-gold); }
 @keyframes pmHub { 0%,100%{ filter: drop-shadow(0 0 0 rgba(192,131,94,0)); } 50%{ filter: drop-shadow(0 0 4px rgba(192,131,94,.6)); } }
 
-/* scene 3 — tasks (ask for help / help someone) */
-.s-tasks { display: flex; flex-direction: column; gap: 7px; }
-.tk { background: var(--a-card); border: 1px solid var(--a-line); border-left-width: 2px; border-radius: 4px;
-  padding: 7px 9px; font-size: 8px; color: var(--a-ink); }
-.tk .k { display: block; font-family: var(--mono); font-size: 6px; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 3px; }
-.tk.out { border-left-color: var(--a-gold); } .tk.out .k { color: var(--a-gold); }
-.tk.in  { border-left-color: var(--a-green); } .tk.in .k { color: var(--a-green); }
+/* scene 3 — task manager */
+.s-tasks { display: flex; flex-direction: column; gap: 6px; }
+.tk { background: var(--a-card); border: 1px solid var(--a-line); border-radius: 4px; padding: 7px 9px;
+  font-size: 8px; color: var(--a-ink); display: flex; align-items: center; gap: 7px; }
+.tk .mk { width: 7px; height: 7px; border-radius: 50%; border: 1px solid var(--a-gold); flex: 0 0 auto; }
 
 /* persistent count strip */
 .screen-status { position: absolute; left: 0; right: 0; bottom: 0; height: 18px; display: flex; align-items: center; gap: 6px;
@@ -193,32 +186,30 @@
 
   <section class="wrap">
     <p class="tools-intro">
-      Defensive utilities, built to be used by anyone for any purpose. A <b>spine</b> is a
-      workspace with its own dashboard that holds several tools at once; a <b>standalone
-      tool</b> is a single app that works on its own and can also plug into a spine. Each
-      card explains what it does and the tier it runs on.
+      Defensive utilities, built to be used by anyone for any purpose. Some are full
+      workspaces that hold several tools at once; others are single tools that stand on
+      their own. Each explains what it does and the tier it runs on.
     </p>
   </section>
 
-  <!-- ============ SPINES ============ -->
+  <!-- Workspaces -->
   <section class="wrap tools-sec">
-    <p class="tools-sec-label">Spines</p>
 
     <!-- Workspace Hub — live -->
     <div class="spine-card">
       <div class="spine-main">
-        <div class="tags"><span class="badge spine">Spine</span><span class="badge t2">Tier 2 · Firebase</span><span class="st live">Live</span></div>
+        <div class="tags"><span class="badge t2">Tier 2 · Firebase</span><span class="st live">Live</span></div>
         <h2 class="spine-title">Workspace <em>Hub</em></h2>
         <p class="spine-desc">
           A frictionless, collaborative project manager. Open the <b>dashboard</b> to see every
           project you've started or joined, with a running <b>to-do list</b> that spans all of them.
           Opening a project filters everything else out, so you can focus on what's in front of you.
-          <b>Upload any kind of document</b> — from a PDF to a music video. Use the <b>Desmata Link</b>
-          mind map to brainstorm and build with anyone in the world, using the data both of you bring
-          to the project. And use the <b>task manager</b> to ask for help — or to give your time to
-          help someone else.
+          Upload any kind of file to the <b>Archive</b> — from a PDF to a music video. Use the
+          <b>mind map</b> to brainstorm and build with anyone in the world, using the data both of
+          you bring to the project. And use the <b>task manager</b> to ask for help — or to give your
+          time to help someone else.
         </p>
-        <p class="inside"><span class="lead">Three parts:</span> <span class="chip">Desmata Link</span> <span class="chip">Documents</span> <span class="chip">Task Manager</span></p>
+        <p class="inside"><span class="lead">Three parts:</span> <span class="chip">Mind Map</span> <span class="chip">Archive</span> <span class="chip">Task Manager</span></p>
         <div class="spine-actions">
           <a class="btn" href="/website/pages/tools/project.html">Open Workspace Hub <span aria-hidden="true">→</span></a>
           <button class="btn ghost" id="pm-new">+ New project</button>
@@ -226,46 +217,52 @@
       </div>
 
       <div class="spine-preview">
-        <div class="screen" role="img" aria-label="Preview of the Workspace Hub: documents, the Desmata Link mind map, and tasks">
+        <div class="screen" role="img" aria-label="Preview of the Workspace Hub: the Archive, the mind map, and the task manager">
           <div class="screen-bar">
             <span class="sb-title">Workspace Hub</span>
-            <span class="sb-tabs"><span class="sbt t1">Docs</span><span class="sbt t2">Link</span><span class="sbt t3">Tasks</span></span>
+            <span class="sb-tabs"><span class="sbt t1">Archive</span><span class="sbt t2">Map</span><span class="sbt t3">Tasks</span></span>
           </div>
           <div class="screen-body">
-            <!-- Scene 1 — upload documents -->
+            <!-- Scene 1 — upload to the Archive -->
             <div class="scene sc1">
-              <div class="s-ph">Documents · upload anything</div>
+              <div class="s-ph">Archive · upload anything</div>
               <ul class="s-rows">
-                <li><span class="fi">PDF</span> affidavit-2026.pdf</li>
-                <li class="uploading"><span class="fi mp4">MP4</span> testimony-clip.mp4<span class="upbar"></span></li>
-                <li><span class="fi">PDF</span> court-records.pdf</li>
+                <li><span class="fi">PDF</span> notes.pdf</li>
+                <li class="uploading"><span class="fi mp4">MP4</span> recording.mp4<span class="upbar"></span></li>
+                <li><span class="fi">PDF</span> reference.pdf</li>
               </ul>
             </div>
-            <!-- Scene 2 — plot them on the Desmata Link mind map -->
+            <!-- Scene 2 — the mind map -->
             <div class="scene sc2" aria-hidden="true">
-              <svg class="g-svg" viewBox="0 0 220 116" preserveAspectRatio="xMidYMid meet">
-                <line class="ge" x1="110" y1="60" x2="52" y2="30"></line>
-                <line class="ge" x1="110" y1="60" x2="172" y2="36"></line>
-                <line class="ge" x1="110" y1="60" x2="150" y2="94"></line>
-                <line class="ge" x1="110" y1="60" x2="58" y2="90"></line>
-                <circle class="nd hub" cx="110" cy="60" r="7"></circle>
-                <circle class="nd" cx="52" cy="30" r="5"></circle>
-                <circle class="nd" cx="172" cy="36" r="5"></circle>
-                <circle class="nd" cx="150" cy="94" r="5"></circle>
-                <circle class="nd" cx="58" cy="90" r="5"></circle>
-                <text class="lb hubk" x="110" y="48" text-anchor="middle">Case</text>
-                <text class="lb" x="52" y="22" text-anchor="middle">Records</text>
-                <text class="lb" x="172" y="28" text-anchor="middle">Testimony</text>
-                <text class="lb" x="150" y="110" text-anchor="middle">Press</text>
-                <text class="lb" x="58" y="106" text-anchor="middle">People</text>
+              <svg class="g-svg" viewBox="0 0 220 120" preserveAspectRatio="xMidYMid meet">
+                <line class="ge" x1="110" y1="60" x2="45" y2="40"></line>
+                <line class="ge" x1="110" y1="60" x2="110" y2="20"></line>
+                <line class="ge" x1="110" y1="60" x2="175" y2="40"></line>
+                <line class="ge" x1="110" y1="60" x2="175" y2="80"></line>
+                <line class="ge" x1="110" y1="60" x2="110" y2="100"></line>
+                <line class="ge" x1="110" y1="60" x2="45" y2="80"></line>
+                <circle class="nd hub" cx="110" cy="60" r="6"></circle>
+                <circle class="nd" cx="45" cy="40" r="5"></circle>
+                <circle class="nd" cx="110" cy="20" r="5"></circle>
+                <circle class="nd" cx="175" cy="40" r="5"></circle>
+                <circle class="nd" cx="175" cy="80" r="5"></circle>
+                <circle class="nd" cx="110" cy="100" r="5"></circle>
+                <circle class="nd" cx="45" cy="80" r="5"></circle>
+                <text class="lb" x="45"  y="32"  text-anchor="middle">People</text>
+                <text class="lb" x="110" y="13"  text-anchor="middle">Events</text>
+                <text class="lb" x="175" y="32"  text-anchor="middle">Places</text>
+                <text class="lb" x="175" y="94"  text-anchor="middle">Video</text>
+                <text class="lb" x="110" y="114" text-anchor="middle">Audio</text>
+                <text class="lb" x="45"  y="94"  text-anchor="middle">Documents</text>
               </svg>
             </div>
-            <!-- Scene 3 — ask for help, or help someone else -->
+            <!-- Scene 3 — the task manager -->
             <div class="scene sc3" aria-hidden="true">
               <div class="s-ph">Task manager · give and get help</div>
               <div class="s-tasks">
-                <div class="tk out"><span class="k">You asked for help</span>Transcribe the testimony audio</div>
-                <div class="tk in"><span class="k">You're helping</span>Verify a records set on someone else's project</div>
+                <div class="tk"><span class="mk"></span>Transcribe audio</div>
+                <div class="tk"><span class="mk"></span>Contribute a document</div>
+                <div class="tk"><span class="mk"></span>Help verify a claim</div>
               </div>
             </div>
           </div>
@@ -277,7 +274,7 @@
     <!-- Command Center — planned -->
     <div class="spine-card is-planned">
       <div class="spine-main">
-        <div class="tags"><span class="badge spine">Spine</span><span class="badge t2">Tier 3 · Gemini</span><span class="st">Planned</span></div>
+        <div class="tags"><span class="badge t2">Tier 3 · Gemini</span><span class="st">Planned</span></div>
         <h2 class="spine-title">Command <em>Center</em></h2>
         <p class="spine-desc">
           The room you stand in to watch a situation unfold. A <b>live board</b> of what's happening
@@ -299,7 +296,7 @@
     <!-- Digital Checkup — planned -->
     <div class="spine-card is-planned">
       <div class="spine-main">
-        <div class="tags"><span class="badge spine">Spine</span><span class="badge t1">Tier 1–4</span><span class="st">Planned</span></div>
+        <div class="tags"><span class="badge t1">Tier 1–4</span><span class="st">Planned</span></div>
         <h2 class="spine-title">Digital <em>Checkup</em></h2>
         <p class="spine-desc">
           A diagnostic for your own safety, the way a checkup walks your body. Move through your
@@ -319,18 +316,19 @@
     </div>
   </section>
 
-  <!-- ============ STANDALONE TOOLS ============ -->
+  <section class="wrap"><hr class="tools-rule"></section>
+
+  <!-- Standalone tools -->
   <section class="wrap tools-sec">
-    <p class="tools-sec-label">Standalone tools</p>
 
     <a class="tool-row is-live" href="/website/pages/tools/mindmap.html">
-      <div class="tags"><span class="badge t2">Tier 2 · Firebase</span><span class="st live">Live</span><span class="st">the mind map</span></div>
-      <div class="tr-name">Desmata <em>Link</em></div>
+      <div class="tags"><span class="badge t2">Tier 2 · Firebase</span><span class="st live">Live</span></div>
+      <div class="tr-name">Mind <em>Map</em></div>
       <p class="tr-desc">
-        The relationship lens. Drop nodes on a board, connect them, attach documents, and lay out
-        how the pieces of something actually relate. It syncs live between everyone working the same
-        board, anywhere in the world, and saves to a portable file you can carry off. Use it on its
-        own, or open it inside the Workspace Hub as a project's mind map.
+        The relationship lens. Drop nodes on a board, connect them, attach files, and lay out how the
+        pieces of something actually relate — people, places, events, documents, video, audio. It
+        syncs live between everyone working the same board, anywhere in the world, and saves to a
+        portable file you can carry off. Use it on its own, or open it inside the Workspace Hub.
       </p>
     </a>
 
