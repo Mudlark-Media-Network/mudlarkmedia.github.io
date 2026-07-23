@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en" style="background:#14110f">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="mudlark-tier" content="1">
+<title>Task Board — Mudlark Media</title>
+<meta name="description" content="A general-purpose task board: To Do, Doing, Done. Works standalone or as the tasks node of a project.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+
+<!-- Dual-mode node. Standalone at its own URL; embedded by the project spine
+     via ?b=<projectId>&embed=1. v1 persists to localStorage per project;
+     the Firebase upgrade (projects/<id>/tasks) mirrors the Mind Map pattern. -->
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg:#14110f; --bar:#1c1815; --card:#221d19; --line:rgba(255,255,255,.10);
+    --ink:#ece5d2; --ink-soft:#9c9583; --ink-mute:#6b625a;
+    --gold:#c0835e; --gold-line:rgba(192,131,94,.5);
+    --mono:ui-monospace,'Cascadia Code','Azeret Mono',monospace; --sans:system-ui,sans-serif;
+  }
+  html,body{height:100%;background:var(--bg);color:var(--ink);font-family:var(--sans);}
+  body{display:flex;flex-direction:column;overflow:hidden;}
+
+  .bar{flex:0 0 auto;display:flex;align-items:center;gap:14px;height:48px;padding:0 16px;background:var(--bar);border-bottom:1px solid var(--line);}
+  .bar h1{font-size:14px;font-weight:600;letter-spacing:-.01em;}
+  .home-link{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-mute);text-decoration:none;padding:6px 10px;border:1px solid var(--line);border-radius:3px;transition:color .15s,border-color .15s;}
+  .home-link:hover{color:var(--ink);border-color:var(--gold-line);}
+  .mudlark-embedded .bar{display:none;}
+
+  .board{flex:1 1 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding:16px;overflow:auto;}
+  .col{display:flex;flex-direction:column;background:rgba(255,255,255,.02);border:1px solid var(--line);border-radius:6px;min-height:0;}
+  .col-head{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);}
+  .col-head .count{color:var(--ink-mute);}
+  .col-body{flex:1 1 auto;padding:10px;display:flex;flex-direction:column;gap:8px;overflow:auto;}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:5px;padding:10px 12px;font-size:14px;line-height:1.4;cursor:default;}
+  .card .card-actions{display:flex;gap:8px;margin-top:8px;}
+  .card button{font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);background:transparent;border:1px solid var(--line);border-radius:3px;padding:4px 8px;cursor:pointer;transition:color .15s,border-color .15s;}
+  .card button:hover{color:var(--ink);border-color:var(--gold-line);}
+  .card button.del:hover{color:#d98a6a;border-color:#d98a6a;}
+  .add{display:flex;gap:6px;padding:10px;border-top:1px solid var(--line);}
+  .add input{flex:1;background:var(--bg);border:1px solid var(--line);border-radius:4px;color:var(--ink);padding:8px 10px;font-size:13px;font-family:var(--sans);outline:none;}
+  .add input:focus{border-color:var(--gold-line);}
+  .add button{background:var(--gold);color:var(--bg);border:none;border-radius:4px;padding:0 14px;font-size:18px;line-height:1;cursor:pointer;}
+  .empty{color:var(--ink-mute);font-size:12px;font-style:italic;padding:6px 2px;}
+
+  @media (max-width:720px){.board{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+
+  <div class="bar">
+    <a class="home-link" href="/website/pages/tools.html">&#8592; Tools</a>
+    <h1>Task Board</h1>
+  </div>
+
+  <div class="board" id="board"></div>
+
+<script>
+(function () {
+  'use strict';
+  var params = new URLSearchParams(location.search);
+  var embedded = params.get('embed') === '1';
+  var projectId = (params.get('b') || 'default').replace(/[^a-z0-9-]/gi, '_');
+  if (embedded) document.documentElement.classList.add('mudlark-embedded');
+
+  var COLS = [['todo','To Do'], ['doing','Doing'], ['done','Done']];
+  var key = 'mudlark_tasks_' + projectId;
+  var state = load();
+
+  function load() { try { return JSON.parse(localStorage.getItem(key)) || {todo:[],doing:[],done:[]}; } catch (e) { return {todo:[],doing:[],done:[]}; } }
+  function save() { localStorage.setItem(key, JSON.stringify(state)); dirty(); }
+
+  var board = document.getElementById('board');
+
+  function render() {
+    board.innerHTML = '';
+    COLS.forEach(function (c, ci) {
+      var id = c[0], label = c[1];
+      var col = document.createElement('div'); col.className = 'col';
+      var items = state[id] || [];
+      col.innerHTML = '<div class="col-head"><span>' + label + '</span><span class="count">' + items.length + '</span></div>';
+      var body = document.createElement('div'); body.className = 'col-body';
+      if (!items.length) { var e = document.createElement('div'); e.className = 'empty'; e.textContent = 'Nothing here yet.'; body.appendChild(e); }
+      items.forEach(function (text, idx) {
+        var card = document.createElement('div'); card.className = 'card';
+        card.appendChild(document.createTextNode(text));
+        var act = document.createElement('div'); act.className = 'card-actions';
+        if (ci > 0) act.appendChild(mkBtn('←', function () { move(id, idx, COLS[ci-1][0]); }));
+        if (ci < COLS.length - 1) act.appendChild(mkBtn('→', function () { move(id, idx, COLS[ci+1][0]); }));
+        var del = mkBtn('✕', function () { state[id].splice(idx,1); save(); render(); }); del.className += ' del';
+        act.appendChild(del);
+        card.appendChild(act); body.appendChild(card);
+      });
+      col.appendChild(body);
+      var add = document.createElement('div'); add.className = 'add';
+      var inp = document.createElement('input'); inp.placeholder = 'Add to ' + label + '…';
+      var btn = document.createElement('button'); btn.textContent = '+';
+      function commit() { var v = inp.value.trim(); if (!v) return; state[id].push(v); inp.value=''; save(); render(); }
+      btn.addEventListener('click', commit);
+      inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') commit(); });
+      add.appendChild(inp); add.appendChild(btn); col.appendChild(add);
+      board.appendChild(col);
+    });
+  }
+  function mkBtn(t, fn) { var b = document.createElement('button'); b.textContent = t; b.addEventListener('click', fn); return b; }
+  function move(from, idx, to) { var it = state[from].splice(idx,1)[0]; state[to].push(it); save(); render(); }
+
+  // ---- socket ----
+  var HOST = location.origin, dt;
+  function post(m){ if(!embedded) return; try{ parent.postMessage(Object.assign({source:'mudlark-node',node:'tasks',projectId:projectId},m),HOST);}catch(e){} }
+  function dirty(){ clearTimeout(dt); dt=setTimeout(function(){post({type:'mudlark:dirty'});},300); }
+  window.addEventListener('message', function(e){ if(e.origin!==HOST) return; var d=e.data||{}; if(d.type==='mudlark:ping') post({type:'mudlark:pong'}); });
+
+  render();
+  post({ type:'mudlark:node-ready' });
+})();
+</script>
+</body>
+</html>

@@ -3382,7 +3382,7 @@
       return new Promise((resolve) => {
         if (!(storage && firebaseInitialized)) { embedLocally(file, att, list, target).then(resolve); return; }
         const uniqueName = Date.now() + '_' + Math.random().toString(36).substr(2, 6) + '_' + file.name;
-        const storagePath = `boards/${boardId}/attachments/${uniqueName}`;
+        const storagePath = `projects/${boardId}/docs/${uniqueName}`;
         const uploadTask = storage.ref(storagePath).put(file);
         let done = false;
         const finish = () => { if (done) return; done = true; clearTimeout(watch); resolve(); };
@@ -4285,7 +4285,7 @@
         if (typeof firebaseInitialized !== 'undefined' && firebaseInitialized && typeof initialLoadComplete !== 'undefined' && initialLoadComplete) {
           const boardId = getBoardId();
           // Stamp the writer so our own echo can be ignored by the stream below.
-          database.ref(`boards/${boardId}/state`).set({ ...state, _writer: myUserId }).catch(e => {
+          database.ref(`projects/${boardId}/graph/state`).set({ ...state, _writer: myUserId }).catch(e => {
             console.error("Firebase save failed:", e);
             logCollabError("Failed to save board state. Check database rules.", e);
           });
@@ -4448,7 +4448,7 @@
 
     function setupPresenceSystem() {
       const connectedRef = database.ref('.info/connected');
-      myPresenceRef = database.ref(`presence/${getBoardId()}/${myUserId}`);
+      myPresenceRef = database.ref(`projects/${getBoardId()}/presence/${myUserId}`);
 
       connectedRef.on('value', (snap) => {
         if (snap.val() === true) {
@@ -4456,7 +4456,7 @@
           updatePresenceInDB();
           // Test write to verify our rules actually allow access.
           // .info/connected is true even when rules block everything else.
-          database.ref(`presence/${getBoardId()}/${myUserId}/ping`).set(Date.now())
+          database.ref(`projects/${getBoardId()}/presence/${myUserId}/ping`).set(Date.now())
             .then(() => {
               setCollabStatus('online', 'Connected');
             })
@@ -4495,7 +4495,7 @@
       if (nameInput) nameInput.addEventListener('change', handleProfileChange);
       if (colorInput) colorInput.addEventListener('input', handleProfileChange);
 
-      database.ref(`presence/${getBoardId()}`).on('value', (snapshot) => {
+      database.ref(`projects/${getBoardId()}/presence`).on('value', (snapshot) => {
         const users = snapshot.val() || {};
         updateUsersList(users);
         updatePeerCursors(users);
@@ -4759,7 +4759,7 @@
 
     function setupBoardSyncSystem() {
       const boardId = getBoardId();
-      const boardRef = database.ref(`boards/${boardId}/state`);
+      const boardRef = database.ref(`projects/${boardId}/graph/state`);
 
       // Step 1: do a ONE-TIME read to get the authoritative remote state.
       // We deliberately do NOT attach the stream listener until this resolves,
@@ -5334,6 +5334,53 @@
       }
       window.location.href = '/website/pages/home.html';
     });
+
+    // ==================================================================
+    // SPINE EMBED MODE  —  Mind Map as the "graph" node of a project spine
+    // Activated only by ?embed=1. The project id arrives via ?b=<projectId>
+    // (already the board namespace), so the graph binds to that project's
+    // subtree with no extra wiring. Persistence is automatic via Firebase;
+    // the socket only announces readiness and emits a debounced dirty
+    // signal. Protocol messages are `mudlark:`-namespaced and origin-checked.
+    // ==================================================================
+    (function () {
+      var params = new URLSearchParams(location.search);
+      if (params.get('embed') !== '1') return;
+
+      var HOST_ORIGIN = location.origin;              // spine is same-origin
+      var projectId = params.get('b') || 'default';
+      document.documentElement.classList.add('mudlark-embedded');
+
+      // Hide the chrome the spine owns (title, guide, attribution, site link).
+      var css = document.createElement('style');
+      css.textContent =
+        '.mudlark-embedded #toolbar-center{display:none!important}' +
+        '.mudlark-embedded #btn-guide{display:none!important}' +
+        '.mudlark-embedded #attribution{display:none!important}' +
+        '.mudlark-embedded #guide-site-btn{display:none!important}' +
+        '.mudlark-embedded #welcome{display:none!important}';
+      document.head.appendChild(css);
+
+      function post(msg) {
+        var payload = Object.assign({ source: 'mudlark-node', node: 'graph', projectId: projectId }, msg);
+        try { parent.postMessage(payload, HOST_ORIGIN); } catch (e) {}
+      }
+
+      window.addEventListener('message', function (e) {
+        if (e.origin !== HOST_ORIGIN) return;
+        var d = e.data || {};
+        if (d.type === 'mudlark:ping') post({ type: 'mudlark:pong' });
+        // Reserved: future host→node commands land here.
+      });
+
+      // Announce the node is mounted and bound to its project.
+      post({ type: 'mudlark:node-ready' });
+
+      // Debounced dirty signal so the spine can reflect unsaved activity.
+      var t; function dirty() { clearTimeout(t); t = setTimeout(function () { post({ type: 'mudlark:dirty' }); }, 300); }
+      var map = document.getElementById('map');
+      if (map) { map.addEventListener('pointerup', dirty); map.addEventListener('keyup', dirty); }
+    })();
   </script>
 </body>
 </html>
