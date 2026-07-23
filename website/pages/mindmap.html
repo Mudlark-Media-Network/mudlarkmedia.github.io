@@ -861,6 +861,28 @@
     }
     .guide-x:hover { color: #fff; border-color: var(--accent-line); }
 
+    #guide-site-btn {
+      margin-left: auto;
+      margin-right: 8px;
+      background: transparent;
+      border: 1px solid rgba(255,255,255,0.14);
+      color: rgba(255,255,255,0.45);
+      cursor: pointer;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      padding: 5px 12px;
+      white-space: nowrap;
+      border-radius: 3px;
+      transition: color .15s, border-color .15s, background .15s;
+    }
+    #guide-site-btn:hover {
+      color: #fff;
+      border-color: var(--accent-line);
+      background: rgba(255,255,255,0.05);
+    }
+
     .guide-stagewrap { padding: 20px 20px 0; }
     .gx-stage {
       position: relative;
@@ -1603,6 +1625,7 @@
     <div class="guide" role="dialog" aria-label="Desmata guide">
       <div class="guide-head">
         <div class="guide-brand"><span class="dot"></span>DESMATA LINK</div>
+        <button id="guide-site-btn" aria-label="Back to Mudlark Media site">&#8592; SITE</button>
         <button class="guide-x" id="welcome-close" aria-label="Close guide">×</button>
       </div>
 
@@ -5285,6 +5308,32 @@
     script.src = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
     script.async = true;
     document.head.appendChild(script);
+  </script>
+
+  <script>
+    var _mapModified = false;
+
+    document.getElementById('map').addEventListener('mousedown', function(e) {
+      if (e.target.closest && (
+        e.target.closest('.toolbar') ||
+        e.target.closest('.guide') ||
+        e.target.closest('.sel-popup') ||
+        e.target.closest('.ctx-menu')
+      )) return;
+      _mapModified = true;
+    });
+
+    document.getElementById('btn-save').addEventListener('click', function() {
+      _mapModified = false;
+    }, true);
+
+    document.getElementById('guide-site-btn').addEventListener('click', function() {
+      if (_mapModified) {
+        var ok = confirm('You have unsaved changes. Leave without saving?');
+        if (!ok) return;
+      }
+      window.location.href = '/website/pages/home.html';
+    });
   </script>
 </body>
 </html>

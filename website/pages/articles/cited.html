@@ -1,11 +1,67 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" style="--accent: var(--c-2);">
 <head>
-  <meta charset="utf-8">
-  <title>Under Construction — Mudlark Media</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script>
+(function(){
+  try {
+    var t = localStorage.getItem('mudlark-theme');
+    if (!t) return;
+    var vars = JSON.parse(t);
+    var el = document.documentElement;
+    Object.keys(vars).forEach(function(k){ el.style.setProperty(k, vars[k]); });
+  } catch(e) {}
+})();
+</script>
+<link rel="stylesheet" href="../../site.css">
+<title>Cited Sources &mdash; Mudlark Media</title>
+<meta name="description" content="Sources, citations, and evidence appendix for Mudlark Media articles.">
 </head>
 <body>
-  <p>UNDER CONSTRUCTION</p>
-  <p><a href="/website/pages/home">← Back to home</a></p>
+
+<svg class="bg-pattern" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <pattern id="bg-pattern-tile" width="44" height="44" patternUnits="userSpaceOnUse">
+      <rect x="20.5" y="20.5" width="3" height="3" fill="currentColor"></rect>
+    </pattern>
+  </defs>
+  <rect width="100%" height="100%" fill="url(#bg-pattern-tile)"></rect>
+</svg>
+
+<header>
+  <div class="masthead-row">
+    <a href="/" class="brand" aria-label="Mudlark Media">
+      <span class="brand-name">MUDLARK MEDIA</span>
+    </a>
+  </div>
+  <nav class="nav" aria-label="Primary">
+    <a href="/website/pages/ethos.html">Network Ethos</a>
+    <a href="/website/pages/articles.html">Articles</a>
+    <a href="/website/pages/opsec.html">Digital OpSec</a>
+    <a href="/website/pages/psychological-warfare.html">Psychological Warfare</a>
+    <a href="/website/pages/media.html">Media</a>
+    <a href="/website/pages/mindmap.html">Mind Map</a>
+    <a href="/website/pages/contact.html">Contact</a>
+  </nav>
+</header>
+
+<main>
+  <section class="wrap uc">
+    <p class="uc-kicker">Under Construction &middot; Citations</p>
+    <h1 class="uc-head">Sources &amp; <em>evidence.</em></h1>
+    <p class="uc-deck">A dedicated citations and evidence appendix is being assembled. Sources are currently embedded inline within each article.</p>
+    <p class="uc-meta">Status: <b>drafting</b> &middot; published alongside final article revisions</p>
+    <a href="/website/pages/articles.html" class="uc-back">&#8592; Back to Articles</a>
+  </section>
+</main>
+
+<footer>
+  <div class="foot-inner">
+    <span class="foot-brand">Mudlark Media</span>
+    <span class="foot-tag">Volunteer. Zero-fund. Public domain.</span>
+  </div>
+</footer>
+
 </body>
 </html>

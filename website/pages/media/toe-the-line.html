@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en" style="--accent: var(--c-2);">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- Open Graph -->
+<meta property="og:type"        content="video.other">
+<meta property="og:site_name"   content="Mudlark Media">
+<meta property="og:title"       content="Toe The Line — Mudlark Media">
+<meta property="og:description" content="Original composition by Matt Tranberg for the Mudlark Media network.">
+<meta property="og:url"         content="https://www.mudlarkmedia.net/website/pages/media/toe-the-line.html">
+<meta property="og:image"       content="https://img.youtube.com/vi/zXTHJo5uFjw/hqdefault.jpg">
+<meta name="theme-color"        content="#211d1b">
+<link rel="icon"                href="/favicon.svg" type="image/svg+xml">
+<title>Toe The Line &mdash; Mudlark Media</title>
+<meta name="description" content="Original composition by Matt Tranberg for the Mudlark Media network.">
+
+<script>
+(function(){
+  try {
+    var t = localStorage.getItem('mudlark-theme');
+    if (!t) return;
+    var vars = JSON.parse(t);
+    var el = document.documentElement;
+    Object.keys(vars).forEach(function(k){ el.style.setProperty(k, vars[k]); });
+  } catch(e) {}
+})();
+</script>
+<link rel="stylesheet" href="../../site.css">
+
+<style>
+  .track { max-width: 900px; }
+  .track-back {
+    font-family: var(--mono); font-size: 11.5px;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--accent); display: inline-block; margin-bottom: 28px;
+  }
+  .track-back:hover { color: var(--ink); }
+  .track h1 {
+    font-family: var(--serif-d); font-weight: 500;
+    font-size: clamp(32px, 4.4vw, 56px);
+    line-height: 1.02; letter-spacing: -0.022em; margin: 0 0 14px;
+  }
+  .track h1 em { font-style: italic; color: var(--accent); }
+  .track-meta {
+    font-family: var(--mono); font-size: 11.5px;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--ink-mute); margin: 0 0 26px;
+  }
+  .player {
+    position: relative; width: 100%; aspect-ratio: 16 / 9;
+    border: 1px solid var(--rule); background: #000; overflow: hidden;
+  }
+  .player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .track-desc {
+    font-family: var(--serif-b); font-size: 16px; line-height: 1.6;
+    color: var(--ink-soft); max-width: 60ch; margin: 28px 0 0;
+  }
+</style>
+</head>
+<body>
+
+<svg class="bg-pattern" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <pattern id="bg-pattern-tile" width="44" height="44" patternUnits="userSpaceOnUse">
+      <rect x="20.5" y="20.5" width="3" height="3" fill="currentColor"></rect>
+    </pattern>
+  </defs>
+  <rect width="100%" height="100%" fill="url(#bg-pattern-tile)"></rect>
+</svg>
+
+<header>
+  <div class="masthead-row">
+    <a href="/" class="brand" aria-label="Mudlark Media">
+      <span class="brand-name">MUDLARK MEDIA</span>
+    </a>
+  </div>
+
+  <nav class="nav" aria-label="Primary">
+    <a href="/website/pages/ethos.html">Network Ethos</a>
+    <a href="/website/pages/articles.html">Articles</a>
+    <a href="/website/pages/opsec.html">Digital OpSec</a>
+    <a href="/website/pages/psychological-warfare.html">Psychological Warfare</a>
+    <a href="/website/pages/media.html">Media</a>
+    <a href="/website/pages/mindmap.html">Mind Map</a>
+    <a href="/website/pages/contact.html">Contact</a>
+  </nav>
+</header>
+
+<main>
+  <section class="wrap track" style="padding: 64px 0;">
+    <a href="/website/pages/media.html" class="track-back">← Media</a>
+    <h1>Toe The <em>Line</em></h1>
+    <p class="track-meta">Aug 19, 2019 · Matt Tranberg · Original composition</p>
+    <div class="player">
+      <iframe src="https://www.youtube.com/embed/zXTHJo5uFjw" title="Toe The Line" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+    </div>
+    <p class="track-desc">ugh sometimes it's hard.</p>
+  </section>
+</main>
+
+<footer>
+  <div class="foot-inner">
+    <span class="foot-brand">Mudlark Media</span>
+    <span class="foot-tag">Volunteer. Zero-fund. Public domain.</span>
+  </div>
+</footer>
+
+</body>
+</html>

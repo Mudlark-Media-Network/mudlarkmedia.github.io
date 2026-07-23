@@ -1,56 +1,26 @@
 <!DOCTYPE html>
-<html lang="en" style="--c-1: #c97748; --c-2: #a85228; --c-3: #8d6e5b; --c-4: #d4a98e; --c-5: #8d4e30; --c-6: #74665e; --c-7: #1c1917; --c-8: #3c3530; --c-9: #ece5d2; --c-10: #9c9583; --bg-pattern-color: var(--c-2); --bg-pattern-alpha: 0.08; --rhythm: 0.95; --pad-x: 30px; --headline-scale: 0.85; --shadow-alpha: 0.8; --shadow-blur: 80px; --shine-alpha: 0.16; --slot-alpha: 0;">
+<html lang="en" style="--c-1: #c97748; --c-2: #a85228; --c-3: #8d6e5b; --c-4: #d4a98e; --c-5: #8d4e30; --c-6: #74665e; --c-7: #1c1917; --c-8: #3c3530; --c-9: #ece5d2; --c-10: #9c9583; --bg-pattern-color: var(--c-2); --bg-pattern-alpha: 0.08; --accent: var(--c-2); --rhythm: 0.95; --pad-x: 30px; --headline-scale: 0.85; --shadow-alpha: 0.8; --shadow-blur: 80px; --shine-alpha: 0.16; --slot-alpha: 0;">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script>
+(function(){
+  try {
+    var t = localStorage.getItem('mudlark-theme');
+    if (!t) return;
+    var vars = JSON.parse(t);
+    var el = document.documentElement;
+    Object.keys(vars).forEach(function(k){ el.style.setProperty(k, vars[k]); });
+  } catch(e) {}
+})();
+</script>
+<link rel="stylesheet" href="../../site.css">
 <title>My Fallout With Troy Barile-Simleness &mdash; Mudlark Media</title>
 <meta name="description" content="Academic fraud and weaponized trust: how an investigative journalist used fabricated authority to threaten lives and silence truth. Merged with the timeline and evidence appendix.">
 
 <style>
-/* ============================== FONTS (from the Mudlark repo) ============================== */
-@font-face {
-  font-family: 'Michroma';
-  src: url('https://raw.githubusercontent.com/Mudlark-Media-Network/mudlarkmedia.github.io/main/website/Style Guide/Fonts/Michroma/Michroma-Regular.ttf') format('truetype');
-  font-weight: 100 1000; font-style: normal; font-display: swap;
-}
-@font-face {
-  font-family: 'Public Sans';
-  src: url('https://raw.githubusercontent.com/Mudlark-Media-Network/mudlarkmedia.github.io/main/website/Style Guide/Fonts/Public_Sans/static/PublicSans-Regular.ttf') format('truetype');
-  font-weight: 100 1000; font-style: normal; font-display: swap;
-}
-@font-face {
-  font-family: 'Public Sans';
-  src: url('https://raw.githubusercontent.com/Mudlark-Media-Network/mudlarkmedia.github.io/main/website/Style Guide/Fonts/Public_Sans/static/PublicSans-Italic.ttf') format('truetype');
-  font-weight: 100 1000; font-style: italic; font-display: swap;
-}
-@font-face {
-  font-family: 'Orbitron';
-  src: url('https://raw.githubusercontent.com/Mudlark-Media-Network/mudlarkmedia.github.io/main/website/Style Guide/Fonts/Orbitron/static/Orbitron-Regular.ttf') format('truetype');
-  font-weight: 100 900; font-style: normal; font-display: swap;
-}
-@font-face {
-  font-family: 'Azeret Mono';
-  src: url('https://raw.githubusercontent.com/Mudlark-Media-Network/mudlarkmedia.github.io/main/website/Style Guide/Fonts/Azeret_Mono/static/AzeretMono-Regular.ttf') format('truetype');
-  font-weight: 300 700; font-style: normal; font-display: swap;
-}
-
-/* ============================== ROOT (derived vars only) ============================== */
-/* Palette --c-1..--c-10 and popup-driven effect vars are set inline on
-   the <html> element — the editor writes there, so inline always wins.
-   Only derived/semantic vars live here. */
 :root {
-  --gold: var(--c-1); --rust: var(--c-2); --teal: var(--c-3);
-  --blue: var(--c-4); --pink: var(--c-5); --green: var(--c-6);
-
-  --bg:        var(--c-7);
-  --bg-surf:   var(--c-8);
-  --bg-elev:   color-mix(in srgb, var(--c-8) 80%, var(--c-9) 20%);
-  --rule:      color-mix(in srgb, var(--c-7) 88%, var(--c-9) 12%);
-  --rule-on:   color-mix(in srgb, var(--c-7) 78%, var(--c-9) 22%);
-
-  --ink:       var(--c-9);
-  --ink-soft:  var(--c-10);
-  --ink-mute:  color-mix(in srgb, var(--c-7) 40%, var(--c-10) 60%);
+  --bg-elev:    color-mix(in srgb, var(--c-8) 80%, var(--c-9) 20%);
 
   --tint-gold: color-mix(in srgb, transparent 93%, var(--c-1));
   --tint-rust: color-mix(in srgb, transparent 93%, var(--c-2));
@@ -59,84 +29,16 @@
   --tint-pink: color-mix(in srgb, transparent 93%, var(--c-5));
   --tint-green:color-mix(in srgb, transparent 93%, var(--c-6));
 
-  --serif-d: 'Michroma', 'Georgia', serif;
-  --serif-b: 'Public Sans', 'Georgia', serif;
-  --sans:    'Orbitron', system-ui, sans-serif;
-  --mono:    'Azeret Mono', ui-monospace, monospace;
-
-  --max-w: 1360px;
   --art-max: 1180px;
 
-  /* editor */
   --e-bg: #1A1916; --e-input-bg: #131210; --e-fg: #ECE5D2;
   --e-fg-soft: #9C9583; --e-rule: #3F3C33; --e-accent: #E8B23A;
   --e-mono: 'Azeret Mono', ui-monospace, monospace;
   --e-display: 'Public Sans', Georgia, serif;
 }
 
-/* ============================== RESET / BASE ============================== */
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-html {
-  background: var(--bg); color: var(--ink);
-  font-family: var(--serif-b); font-size: 16px; line-height: 1.55;
-  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
-  font-feature-settings: 'kern', 'liga';
-}
-body { min-height: 100vh; display: flex; flex-direction: column; }
-a { color: inherit; text-decoration: none; }
-::selection { background: var(--gold); color: var(--bg); }
 img { max-width: 100%; display: block; }
 b, strong { font-weight: 600; }
-
-/* ============================== BG PATTERN ============================== */
-.bg-pattern {
-  position: fixed; inset: 0; width: 100%; height: 100%;
-  z-index: 0; pointer-events: none;
-  color: var(--bg-pattern-color);
-  opacity: var(--bg-pattern-alpha);
-}
-body > * { position: relative; z-index: 1; }
-body > .bg-pattern { z-index: 0; }
-
-/* ============================== MASTHEAD + NAV (match home) ============================== */
-.masthead-row { padding: 36px var(--pad-x) 36px; text-align: center; }
-.brand { display: inline-flex; align-items: center; gap: 16px; color: var(--ink); line-height: 1; }
-.brand-name {
-  font-family: var(--serif-d); font-weight: 500;
-  font-size: clamp(41px, 5.95vw, 75px);
-  letter-spacing: -0.022em; color: var(--ink);
-  font-variation-settings: 'opsz' 144, 'SOFT' 40; line-height: 0.95;
-}
-.foot-brand .brand { gap: 0; }
-.foot-brand .brand-name { font-size: clamp(24px, 2.4vw, 32px); letter-spacing: -0.018em; font-family: var(--sans); }
-
-.nav {
-  padding: 18px var(--pad-x);
-  border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule);
-  display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 30px;
-  font-family: var(--sans); font-size: 14.5px;
-}
-.nav a { display: inline-flex; align-items: baseline; gap: 9px; padding: 6px 0; color: var(--ink); transition: color 0.15s; }
-.nav a::before { content: ''; width: 7px; height: 7px; border-radius: 50%; transform: translateY(-2px); transition: transform 0.15s; flex-shrink: 0; }
-.nav a:hover { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 5px; }
-.nav a:hover::before { transform: translateY(-2px) scale(1.4); }
-.nav a.c-gold::before  { background: var(--gold); }
-.nav a.c-rust::before  { background: var(--rust); }
-.nav a.c-teal::before  { background: var(--teal); }
-.nav a.c-pink::before  { background: var(--pink); }
-.nav a.c-blue::before  { background: var(--blue); }
-.nav a.c-green::before { background: var(--green); }
-.nav a.c-cream::before { background: var(--ink-soft); }
-.nav a.c-gold:hover  { text-decoration-color: var(--gold); }
-.nav a.c-rust:hover  { text-decoration-color: var(--rust); }
-.nav a.c-teal:hover  { text-decoration-color: var(--teal); }
-.nav a.c-pink:hover  { text-decoration-color: var(--pink); }
-.nav a.c-blue:hover  { text-decoration-color: var(--blue); }
-.nav a.c-green:hover { text-decoration-color: var(--green); }
-.nav a.c-cream:hover { text-decoration-color: var(--ink-soft); }
-
-main { flex: 1; padding: 0 var(--pad-x) 64px; }
-.wrap { max-width: var(--max-w); margin: 0 auto; }
 
 /* ============================== LEAD (article hero) ============================== */
 .lead { padding-top: calc(48px * var(--rhythm)); }
@@ -1711,13 +1613,13 @@ footer {
   </div>
 
   <nav class="nav" aria-label="Primary">
-    <a href="/website/pages/ethos.html" class="c-gold">Network Ethos</a>
-    <a href="/website/pages/articles.html" class="c-rust">Articles</a>
-    <a href="/website/pages/opsec.html" class="c-teal">Digital OpSec</a>
-    <a href="/website/pages/psychological-warfare.html" class="c-pink">Psychological Warfare</a>
-    <a href="/website/pages/media.html" class="c-blue">Media</a>
-    <a href="/website/pages/mindmap.html" class="c-green">Mind Map</a>
-    <a href="/website/pages/contact.html" class="c-cream">Contact</a>
+    <a href="/website/pages/ethos.html">Network Ethos</a>
+    <a href="/website/pages/articles.html">Articles</a>
+    <a href="/website/pages/opsec.html">Digital OpSec</a>
+    <a href="/website/pages/psychological-warfare.html">Psychological Warfare</a>
+    <a href="/website/pages/media.html">Media</a>
+    <a href="/website/pages/mindmap.html">Mind Map</a>
+    <a href="/website/pages/contact.html">Contact</a>
   </nav>
 </header>
 
@@ -3099,9 +3001,8 @@ footer {
         <h4>Take Care</h4>
         <ul>
           <li><a href="/website/pages/opsec.html">Digital OpSec</a></li>
-          <li><a href="/website/pages/opsec/threat-model.html">Threat Models</a></li>
-          <li><a href="/website/pages/opsec/signal.html">Signal &amp; Encrypted Chat</a></li>
-          <li><a href="/website/pages/opsec/identity.html">Identity Hygiene</a></li>
+          <li><a href="/website/pages/contact.html">Contact</a></li>
+          <li><a href="/website/pages/ethos.html">Network Ethos</a></li>
         </ul>
       </div>
 

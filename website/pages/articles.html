@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" style="--c-1: #c0835e; --c-2: #9e5c34; --c-3: #8d6e5b; --c-4: #d2b3a1; --c-5: #875a3f; --c-6: #74665e; --c-7: #211d1b; --c-8: #4d4540; --c-9: #ece5d2; --c-10: #9c9583; --bg-pattern-color: var(--c-2); --bg-pattern-alpha: 0.08; --pad-x: 30px;">
+<html lang="en" style="--accent: var(--c-2);">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -22,106 +22,59 @@
 <meta name="theme-color"     content="#211d1b">
 <link rel="canonical"        href="https://www.mudlarkmedia.net/website/pages/articles.html">
 <title>Articles &mdash; Mudlark Media</title>
-<meta name="description" content="The Mudlark Media articles archive. Two long-form pieces live; a third in draft.">
+<meta name="description" content="The Mudlark Media articles archive. Long-form investigative pieces.">
+
+<script>
+(function(){
+  try {
+    var t = localStorage.getItem('mudlark-theme');
+    if (!t) return;
+    var vars = JSON.parse(t);
+    var el = document.documentElement;
+    Object.keys(vars).forEach(function(k){ el.style.setProperty(k, vars[k]); });
+  } catch(e) {}
+})();
+</script>
+<link rel="stylesheet" href="../site.css">
 
 <style>
-@font-face { font-family:'Michroma'; src:url('https://raw.githubusercontent.com/Mudlark-Media-Network/mudlarkmedia.github.io/main/website/Style Guide/Fonts/Michroma/Michroma-Regular.ttf') format('truetype'); font-display:swap; }
-@font-face { font-family:'Public Sans'; src:url('https://raw.githubusercontent.com/Mudlark-Media-Network/mudlarkmedia.github.io/main/website/Style Guide/Fonts/Public_Sans/static/PublicSans-Regular.ttf') format('truetype'); font-display:swap; }
-@font-face { font-family:'Orbitron'; src:url('https://raw.githubusercontent.com/Mudlark-Media-Network/mudlarkmedia.github.io/main/website/Style Guide/Fonts/Orbitron/static/Orbitron-Regular.ttf') format('truetype'); font-display:swap; }
-@font-face { font-family:'Azeret Mono'; src:url('https://raw.githubusercontent.com/Mudlark-Media-Network/mudlarkmedia.github.io/main/website/Style Guide/Fonts/Azeret_Mono/static/AzeretMono-Regular.ttf') format('truetype'); font-display:swap; }
+.heroes { display: flex; flex-direction: column; }
 
-:root {
-  --bg:var(--c-7); --bg-surf:var(--c-8);
-  --rule: color-mix(in srgb, var(--c-7) 88%, var(--c-9) 12%);
-  --ink:var(--c-9); --ink-soft:var(--c-10); --ink-mute: color-mix(in srgb, var(--c-7) 40%, var(--c-10) 60%);
-  --gold:var(--c-1); --rust:var(--c-2); --teal:var(--c-3); --blue:var(--c-4); --pink:var(--c-5); --green:var(--c-6);
-  --serif-d:'Michroma',Georgia,serif; --serif-b:'Public Sans',Georgia,serif; --sans:'Orbitron',system-ui,sans-serif; --mono:'Azeret Mono',ui-monospace,monospace;
-  --pad-x: clamp(20px,4vw,56px); --max-w: 1360px;
-}
-*,*::before,*::after{ box-sizing:border-box; margin:0; padding:0; }
-html{ background:var(--bg); color:var(--ink); font-family:var(--serif-b); font-size:16px; line-height:1.55; -webkit-font-smoothing:antialiased; }
-body{ min-height:100vh; display:flex; flex-direction:column; }
-a{ color:inherit; text-decoration:none; }
-::selection{ background:var(--rust); color:var(--bg); }
-
-.bg-pattern{ position:fixed; inset:0; z-index:0; pointer-events:none; color:var(--bg-pattern-color); opacity:var(--bg-pattern-alpha); }
-body > *{ position:relative; z-index:1; }
-body > .bg-pattern{ z-index:0; }
-
-.masthead-row{ padding:36px var(--pad-x); text-align:center; }
-.brand{ display:inline-flex; align-items:center; gap:16px; color:var(--ink); line-height:1; }
-.brand-name{ font-family:var(--serif-d); font-weight:500; font-size:clamp(41px,5.95vw,75px); letter-spacing:-0.022em; line-height:0.95; }
-.nav{ padding:18px var(--pad-x); border-top:1px solid var(--rule); border-bottom:1px solid var(--rule); display:flex; flex-wrap:wrap; justify-content:center; gap:4px 30px; font-family:var(--sans); font-size:14.5px; }
-.nav a{ display:inline-flex; align-items:baseline; gap:9px; padding:6px 0; }
-.nav a::before{ content:''; width:7px; height:7px; border-radius:50%; transform:translateY(-2px); flex-shrink:0; }
-.nav a:hover{ text-decoration:underline; text-decoration-thickness:1.5px; text-underline-offset:5px; }
-.nav a.c-gold::before{background:var(--gold);} .nav a.c-rust::before{background:var(--rust);} .nav a.c-teal::before{background:var(--teal);}
-.nav a.c-pink::before{background:var(--pink);} .nav a.c-blue::before{background:var(--blue);} .nav a.c-green::before{background:var(--green);}
-.nav a.c-cream::before{background:var(--ink-soft);}
-
-main{ flex:1; padding:0 var(--pad-x) 64px; }
-.wrap{ max-width:var(--max-w); margin:0 auto; }
-
-/* ============================ PAGE HEAD ============================ */
-/* uppercase caps sit high in the line box, so bottom padding runs a touch larger to optically center the title */
-.page-head{ padding:33px 0 37px; border-bottom:1px solid var(--rule); }
-.page-head-row{ display:flex; align-items:center; justify-content:center; gap:clamp(14px,2.5vw,26px); }
-.ph-rule{ position:relative; flex:0 0 auto; width:clamp(22px,7vw,80px); height:1px; background:var(--rule); }
-.ph-rule::after{ content:''; position:absolute; top:50%; width:5px; height:5px; border-radius:50%; background:var(--rust); transform:translateY(-50%); }
-.ph-rule.l::after{ right:-2px; }
-.ph-rule.r::after{ left:-2px; }
-.page-h1{ font-family:var(--serif-d); font-weight:500; font-size:clamp(20px,2.4vw,30px); letter-spacing:0.08em; word-spacing:-0.12em; text-indent:0.08em; line-height:1.1; text-transform:uppercase; white-space:nowrap; text-align:center; color:var(--ink); }
-.page-h1 em{ font-style:italic; color:var(--rust); }
-
-@media (max-width:560px){
-  .ph-rule{ display:none; }
-  .page-h1{ white-space:normal; letter-spacing:0.05em; word-spacing:normal; }
-}
-
-/* ============================ ARCHIVE INDEX ============================ */
-.heroes{ display:flex; flex-direction:column; }
-
-.hero{
-  display:block;
+.hero {
+  display: block;
   padding: 18px 0;
-  border-bottom:1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
 }
-.hero:hover .hero-head{ color:var(--accent, var(--rust)); }
+.hero:hover .hero-head { color: var(--accent, var(--rust)); }
 
-.hero-kicker{ font-family:var(--mono); font-size:11px; letter-spacing:0.1em; text-transform:uppercase; color:var(--ink-soft); margin-bottom:7px; }
-.hero-kicker .sep{ color:var(--ink-mute); margin:0 5px; }
-.hero-head{
-  font-family:var(--serif-d); font-weight:500;
-  font-size:clamp(22px, 2.3vw, 30px);
-  letter-spacing:-0.018em; line-height:1.08;
-  margin-bottom:6px; max-width:40ch;
+.hero-kicker { font-family: var(--mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-soft); margin-bottom: 7px; }
+.hero-kicker .sep { color: var(--ink-mute); margin: 0 5px; }
+.hero-head {
+  font-family: var(--serif-d); font-weight: 500;
+  font-size: clamp(22px, 2.3vw, 30px);
+  letter-spacing: -0.018em; line-height: 1.08;
+  margin-bottom: 6px; max-width: 40ch;
   transition: color 0.15s;
 }
-.hero-head em{ font-style:italic; color: var(--accent, var(--rust)); }
-.hero-deck{ font-family:var(--serif-b); font-size:15px; line-height:1.42; color:var(--ink-soft); max-width:66ch; margin-bottom:9px; }
-.hero-go{
-  display:inline-flex; align-items:center; gap:9px;
-  font-family:var(--sans); font-size:12px; color:var(--ink-soft);
-  border-bottom:1px solid var(--accent, var(--rust));
-  padding:4px 0 3px;
+.hero-head em { font-style: italic; color: var(--accent, var(--rust)); }
+.hero-deck { font-family: var(--serif-b); font-size: 15px; line-height: 1.42; color: var(--ink-soft); max-width: 66ch; margin-bottom: 9px; }
+.hero-go {
+  display: inline-flex; align-items: center; gap: 9px;
+  font-family: var(--sans); font-size: 12px; color: var(--ink-soft);
+  border-bottom: 1px solid var(--accent, var(--rust));
+  padding: 4px 0 3px;
   transition: gap 0.15s, color 0.15s;
 }
-.hero-go:hover{ gap:13px; color:var(--accent, var(--rust)); }
+.hero-go:hover { gap: 13px; color: var(--accent, var(--rust)); }
 
 .hero.is-draft .hero-head em,
 .hero.is-draft .hero-kicker,
-.hero.is-draft .hero-go{ color: var(--c-5); border-color: var(--c-5); }
-.hero.is-draft:hover .hero-head{ color: var(--c-5); }
+.hero.is-draft .hero-go { color: var(--c-5); border-color: var(--c-5); }
+.hero.is-draft:hover .hero-head { color: var(--c-5); }
 
-@media (max-width: 820px){
-  .hero{ padding:14px 0; }
+@media (max-width: 820px) {
+  .hero { padding: 14px 0; }
 }
-
-/* ============================ FOOTER ============================ */
-footer{ border-top:1px solid var(--rule); padding:40px var(--pad-x); margin-top:auto; }
-.foot-inner{ max-width:var(--max-w); margin:0 auto; display:flex; justify-content:space-between; align-items:baseline; gap:24px; flex-wrap:wrap; }
-.foot-brand{ font-family:var(--sans); font-size:16px; letter-spacing:-0.01em; }
-.foot-tag{ font-family:var(--mono); font-size:11px; letter-spacing:0.12em; text-transform:uppercase; color:var(--ink-soft); }
 </style>
 </head>
 <body>
@@ -143,13 +96,13 @@ footer{ border-top:1px solid var(--rule); padding:40px var(--pad-x); margin-top:
   </div>
 
   <nav class="nav" aria-label="Primary">
-    <a href="/website/pages/ethos.html" class="c-gold">Network Ethos</a>
-    <a href="/website/pages/articles.html" class="c-rust">Articles</a>
-    <a href="/website/pages/opsec.html" class="c-teal">Digital OpSec</a>
-    <a href="/website/pages/psychological-warfare.html" class="c-pink">Psychological Warfare</a>
-    <a href="/website/pages/media.html" class="c-blue">Media</a>
-    <a href="/website/pages/mindmap.html" class="c-green">Mind Map</a>
-    <a href="/website/pages/contact.html" class="c-cream">Contact</a>
+    <a href="/website/pages/ethos.html">Network Ethos</a>
+    <a href="/website/pages/articles.html">Articles</a>
+    <a href="/website/pages/opsec.html">Digital OpSec</a>
+    <a href="/website/pages/psychological-warfare.html">Psychological Warfare</a>
+    <a href="/website/pages/media.html">Media</a>
+    <a href="/website/pages/mindmap.html">Mind Map</a>
+    <a href="/website/pages/contact.html">Contact</a>
   </nav>
 </header>
 
@@ -183,7 +136,7 @@ footer{ border-top:1px solid var(--rule); padding:40px var(--pad-x); margin-top:
       </div>
     </a>
 
-    <a class="hero" href="/website/pages/articles/the-conclusion-came-first.html" style="--accent: var(--c-5);">
+    <a class="hero" href="/website/pages/articles/the-conclusion-came-first.html" style="--accent: var(--c-2);">
       <div class="hero-text">
         <p class="hero-kicker">11 Apr 2026 <span class="sep">·</span> L.&nbsp;V.&nbsp;Maestri <span class="sep">·</span> ~30 min read</p>
         <h2 class="hero-head">The <em>Conclusion</em> Came First.</h2>
