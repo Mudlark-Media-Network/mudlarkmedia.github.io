@@ -3,109 +3,294 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="mudlark-tier" content="1">
-<title>Task Board — Mudlark Media</title>
-<meta name="description" content="A general-purpose task board: To Do, Doing, Done. Works standalone or as the tasks node of a project.">
+<meta name="mudlark-tier" content="2">
+<title>Task Manager — Mudlark Media</title>
+<meta name="description" content="Ask for help, or find work that suits you. Tasks carry a title, description, and tags so anyone can search for what they can contribute.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 
-<!-- Dual-mode node. Standalone at its own URL; embedded by the project spine
-     via ?b=<projectId>&embed=1. v1 persists to localStorage per project;
-     the Firebase upgrade (projects/<id>/tasks) mirrors the Mind Map pattern. -->
+<!-- TASK MANAGER node (Workspace Hub).
+     Shared live via Firebase RTDB at projects/<id>/tasks so anyone can see
+     what needs doing and claim it. Each task carries title + description +
+     tags; the search box and tag chips let people filter to the kind of work
+     they can actually help with. Dual-mode: standalone, or embedded (?embed=1). -->
+
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
 
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   :root {
-    --bg:#14110f; --bar:#1c1815; --card:#221d19; --line:rgba(255,255,255,.10);
+    --bg:#14110f; --bar:#1c1815; --panel:#1a1613; --card:#221d19; --line:rgba(255,255,255,.10);
     --ink:#ece5d2; --ink-soft:#9c9583; --ink-mute:#6b625a;
-    --gold:#c0835e; --gold-line:rgba(192,131,94,.5);
+    --gold:#c0835e; --gold-line:rgba(192,131,94,.5); --green:#6f9e5a; --red:#d98a6a;
     --mono:ui-monospace,'Cascadia Code','Azeret Mono',monospace; --sans:system-ui,sans-serif;
   }
   html,body{height:100%;background:var(--bg);color:var(--ink);font-family:var(--sans);}
   body{display:flex;flex-direction:column;overflow:hidden;}
 
   .bar{flex:0 0 auto;display:flex;align-items:center;gap:14px;height:48px;padding:0 16px;background:var(--bar);border-bottom:1px solid var(--line);}
-  .bar h1{font-size:14px;font-weight:600;letter-spacing:-.01em;}
+  .bar h1{font-size:14px;font-weight:600;}
   .home-link{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-mute);text-decoration:none;padding:6px 10px;border:1px solid var(--line);border-radius:3px;transition:color .15s,border-color .15s;}
   .home-link:hover{color:var(--ink);border-color:var(--gold-line);}
   .mudlark-embedded .bar{display:none;}
 
-  .board{flex:1 1 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding:16px;overflow:auto;}
-  .col{display:flex;flex-direction:column;background:rgba(255,255,255,.02);border:1px solid var(--line);border-radius:6px;min-height:0;}
-  .col-head{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);}
-  .col-head .count{color:var(--ink-mute);}
-  .col-body{flex:1 1 auto;padding:10px;display:flex;flex-direction:column;gap:8px;overflow:auto;}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:5px;padding:10px 12px;font-size:14px;line-height:1.4;cursor:default;}
-  .card .card-actions{display:flex;gap:8px;margin-top:8px;}
-  .card button{font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);background:transparent;border:1px solid var(--line);border-radius:3px;padding:4px 8px;cursor:pointer;transition:color .15s,border-color .15s;}
-  .card button:hover{color:var(--ink);border-color:var(--gold-line);}
-  .card button.del:hover{color:#d98a6a;border-color:#d98a6a;}
-  .add{display:flex;gap:6px;padding:10px;border-top:1px solid var(--line);}
-  .add input{flex:1;background:var(--bg);border:1px solid var(--line);border-radius:4px;color:var(--ink);padding:8px 10px;font-size:13px;font-family:var(--sans);outline:none;}
-  .add input:focus{border-color:var(--gold-line);}
-  .add button{background:var(--gold);color:var(--bg);border:none;border-radius:4px;padding:0 14px;font-size:18px;line-height:1;cursor:pointer;}
-  .empty{color:var(--ink-mute);font-size:12px;font-style:italic;padding:6px 2px;}
+  /* ── controls: search + tags + new ── */
+  .controls{flex:0 0 auto;padding:14px 16px 10px;border-bottom:1px solid var(--line);}
+  .ctl-row{display:flex;gap:8px;align-items:center;}
+  .search{flex:1 1 auto;background:var(--bg);border:1px solid var(--line);border-radius:5px;color:var(--ink);padding:9px 12px;font-size:13px;font-family:var(--sans);outline:none;}
+  .search:focus{border-color:var(--gold-line);}
+  .newbtn{background:var(--gold);color:var(--bg);border:none;border-radius:5px;padding:9px 16px;font-size:13px;cursor:pointer;white-space:nowrap;}
+  .newbtn:hover{background:var(--ink);}
 
-  @media (max-width:720px){.board{grid-template-columns:1fr;}}
+  .tagcloud{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
+  .tagchip{font-family:var(--mono);font-size:10px;letter-spacing:.04em;color:var(--ink-soft);background:var(--card);border:1px solid var(--line);border-radius:20px;padding:4px 10px;cursor:pointer;transition:all .15s;}
+  .tagchip:hover{color:var(--ink);border-color:var(--gold-line);}
+  .tagchip.on{background:var(--gold);color:var(--bg);border-color:var(--gold);}
+  .clearf{font-family:var(--mono);font-size:10px;color:var(--ink-mute);background:none;border:none;cursor:pointer;padding:4px 6px;}
+  .clearf:hover{color:var(--red);}
+
+  /* ── new task form ── */
+  .form{display:none;margin-top:12px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px;}
+  .form.show{display:block;}
+  .form input,.form textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:4px;color:var(--ink);padding:9px 11px;font-size:13px;font-family:var(--sans);outline:none;margin-bottom:8px;}
+  .form textarea{resize:vertical;min-height:60px;line-height:1.45;}
+  .form input:focus,.form textarea:focus{border-color:var(--gold-line);}
+  .form .flabel{font-family:var(--mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-mute);margin-bottom:4px;display:block;}
+  .form-actions{display:flex;gap:8px;justify-content:flex-end;}
+  .form-actions button{border-radius:4px;padding:8px 16px;font-size:13px;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--ink-soft);}
+  .form-actions .save{background:var(--gold);color:var(--bg);border-color:var(--gold);}
+  .form-actions .save:hover{background:var(--ink);border-color:var(--ink);}
+
+  /* ── board ── */
+  .board{flex:1 1 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:14px 16px;overflow:auto;}
+  .col{display:flex;flex-direction:column;background:rgba(255,255,255,.02);border:1px solid var(--line);border-radius:6px;min-height:0;}
+  .col-head{display:flex;align-items:center;justify-content:space-between;padding:11px 13px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);}
+  .col-head .count{color:var(--ink-mute);}
+  .col-body{flex:1 1 auto;padding:9px;display:flex;flex-direction:column;gap:8px;overflow:auto;}
+
+  .task{background:var(--card);border:1px solid var(--line);border-radius:5px;padding:11px 12px;}
+  .task .ttitle{font-size:13.5px;line-height:1.35;color:var(--ink);font-weight:600;}
+  .task .tdesc{font-size:12px;line-height:1.45;color:var(--ink-soft);margin-top:5px;white-space:pre-wrap;}
+  .task .ttags{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px;}
+  .task .ttag{font-family:var(--mono);font-size:9px;letter-spacing:.04em;color:var(--gold);border:1px solid var(--gold-line);border-radius:20px;padding:2px 7px;cursor:pointer;}
+  .task .ttag:hover{background:var(--gold);color:var(--bg);}
+  .task .tfoot{display:flex;align-items:center;gap:6px;margin-top:9px;}
+  .task .tby{font-family:var(--mono);font-size:9.5px;color:var(--ink-mute);margin-right:auto;}
+  .task button{font-family:var(--mono);font-size:9px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-mute);background:transparent;border:1px solid var(--line);border-radius:3px;padding:4px 8px;cursor:pointer;transition:color .15s,border-color .15s;}
+  .task button:hover{color:var(--ink);border-color:var(--gold-line);}
+  .task button.del:hover{color:var(--red);border-color:var(--red);}
+
+  .empty{color:var(--ink-mute);font-size:12px;font-style:italic;padding:8px 3px;}
+  .note{font-family:var(--mono);font-size:10px;color:var(--red);padding:0 16px 10px;}
+
+  @media (max-width:760px){ .board{grid-template-columns:1fr;} }
 </style>
 </head>
 <body>
 
   <div class="bar">
     <a class="home-link" href="/website/pages/tools.html">&#8592; Tools</a>
-    <h1>Task Board</h1>
+    <h1>Task Manager</h1>
   </div>
 
+  <div class="controls">
+    <div class="ctl-row">
+      <input class="search" id="search" placeholder="Search tasks, descriptions, or tags…">
+      <button class="newbtn" id="newbtn">+ New task</button>
+    </div>
+    <div class="tagcloud" id="tagcloud"></div>
+
+    <div class="form" id="form">
+      <label class="flabel" for="f-title">Title</label>
+      <input id="f-title" placeholder="What needs doing?">
+      <label class="flabel" for="f-desc">Description</label>
+      <textarea id="f-desc" placeholder="What's involved? What would help?"></textarea>
+      <label class="flabel" for="f-tags">Tags — comma separated</label>
+      <input id="f-tags" placeholder="research, transcription, legal">
+      <div class="form-actions">
+        <button id="f-cancel">Cancel</button>
+        <button class="save" id="f-save">Add task</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="note" id="note"></div>
   <div class="board" id="board"></div>
 
 <script>
 (function () {
   'use strict';
+
+  var FIREBASE_CONFIG = {
+    apiKey: "AIzaSyAsNxhW4pnot_51DogHB4_P7pnRaDsZh7k",
+    authDomain: "mudlark-media-live-collab.firebaseapp.com",
+    projectId: "mudlark-media-live-collab",
+    storageBucket: "mudlark-media-live-collab.appspot.com",
+    databaseURL: "https://mudlark-media-live-collab-default-rtdb.firebaseio.com"
+  };
+
   var params = new URLSearchParams(location.search);
   var embedded = params.get('embed') === '1';
   var projectId = (params.get('b') || 'default').replace(/[^a-z0-9-]/gi, '_');
   if (embedded) document.documentElement.classList.add('mudlark-embedded');
 
+  var myName = localStorage.getItem('collab_username') || 'anonymous';
   var COLS = [['todo','To Do'], ['doing','Doing'], ['done','Done']];
-  var key = 'mudlark_tasks_' + projectId;
-  var state = load();
 
-  function load() { try { return JSON.parse(localStorage.getItem(key)) || {todo:[],doing:[],done:[]}; } catch (e) { return {todo:[],doing:[],done:[]}; } }
-  function save() { localStorage.setItem(key, JSON.stringify(state)); dirty(); }
+  var tasks = {};              // key -> task
+  var search = '';
+  var activeTags = {};         // tag -> true
 
-  var board = document.getElementById('board');
+  // ---- firebase ----
+  var tasksRef = null;
+  try {
+    firebase.initializeApp(FIREBASE_CONFIG);
+    tasksRef = firebase.database().ref('projects/' + projectId + '/tasks');
+    tasksRef.on('value', function (snap) { tasks = snap.val() || {}; render(); },
+      function (err) { note('Could not load tasks: ' + err.message); });
+  } catch (e) { note('Firebase unavailable: ' + e.message); }
 
+  function note(m){ document.getElementById('note').textContent = m || ''; }
+
+  // ---- add / edit ----
+  var form = document.getElementById('form');
+  document.getElementById('newbtn').addEventListener('click', function () {
+    form.classList.toggle('show');
+    if (form.classList.contains('show')) document.getElementById('f-title').focus();
+  });
+  document.getElementById('f-cancel').addEventListener('click', function () { clearForm(); form.classList.remove('show'); });
+  document.getElementById('f-save').addEventListener('click', saveTask);
+  document.getElementById('f-title').addEventListener('keydown', function (e) { if (e.key === 'Enter') document.getElementById('f-desc').focus(); });
+
+  function clearForm(){ ['f-title','f-desc','f-tags'].forEach(function(id){ document.getElementById(id).value=''; }); }
+
+  function parseTags(s) {
+    return (s || '').split(',').map(function (t) { return t.trim().toLowerCase().replace(/^#/, ''); })
+      .filter(function (t) { return t.length; }).slice(0, 8);
+  }
+
+  function saveTask() {
+    var title = document.getElementById('f-title').value.trim();
+    if (!title) { document.getElementById('f-title').focus(); return; }
+    if (!tasksRef) { note('No connection — task not saved.'); return; }
+    tasksRef.push({
+      title: title,
+      desc: document.getElementById('f-desc').value.trim(),
+      tags: parseTags(document.getElementById('f-tags').value),
+      status: 'todo',
+      by: myName,
+      at: firebase.database.ServerValue.TIMESTAMP
+    });
+    clearForm(); form.classList.remove('show'); dirty();
+  }
+
+  function moveTask(key, dir) {
+    var t = tasks[key]; if (!t) return;
+    var i = COLS.findIndex(function (c) { return c[0] === (t.status || 'todo'); });
+    var ni = Math.max(0, Math.min(COLS.length - 1, i + dir));
+    if (ni === i) return;
+    tasksRef.child(key).update({ status: COLS[ni][0] }); dirty();
+  }
+
+  function removeTask(key) { tasksRef.child(key).remove(); dirty(); }
+
+  // ---- filtering ----
+  document.getElementById('search').addEventListener('input', function (e) { search = e.target.value.toLowerCase().trim(); render(); });
+
+  function toggleTag(tag) { if (activeTags[tag]) delete activeTags[tag]; else activeTags[tag] = true; render(); }
+
+  function matches(t) {
+    var tags = t.tags || [];
+    // every active tag must be present
+    for (var tag in activeTags) { if (tags.indexOf(tag) === -1) return false; }
+    if (!search) return true;
+    var hay = (t.title || '') + ' ' + (t.desc || '') + ' ' + tags.join(' ');
+    return hay.toLowerCase().indexOf(search) !== -1;
+  }
+
+  // ---- render ----
   function render() {
+    renderTagCloud();
+    var board = document.getElementById('board');
     board.innerHTML = '';
+
+    var keys = Object.keys(tasks).filter(function (k) { return matches(tasks[k]); });
+    keys.sort(function (a, b) { return (tasks[b].at || 0) - (tasks[a].at || 0); });
+
     COLS.forEach(function (c, ci) {
-      var id = c[0], label = c[1];
+      var status = c[0], label = c[1];
+      var mine = keys.filter(function (k) { return (tasks[k].status || 'todo') === status; });
+
       var col = document.createElement('div'); col.className = 'col';
-      var items = state[id] || [];
-      col.innerHTML = '<div class="col-head"><span>' + label + '</span><span class="count">' + items.length + '</span></div>';
+      var head = document.createElement('div'); head.className = 'col-head';
+      head.innerHTML = '<span></span><span class="count">' + mine.length + '</span>';
+      head.querySelector('span').textContent = label;
+      col.appendChild(head);
+
       var body = document.createElement('div'); body.className = 'col-body';
-      if (!items.length) { var e = document.createElement('div'); e.className = 'empty'; e.textContent = 'Nothing here yet.'; body.appendChild(e); }
-      items.forEach(function (text, idx) {
-        var card = document.createElement('div'); card.className = 'card';
-        card.appendChild(document.createTextNode(text));
-        var act = document.createElement('div'); act.className = 'card-actions';
-        if (ci > 0) act.appendChild(mkBtn('←', function () { move(id, idx, COLS[ci-1][0]); }));
-        if (ci < COLS.length - 1) act.appendChild(mkBtn('→', function () { move(id, idx, COLS[ci+1][0]); }));
-        var del = mkBtn('✕', function () { state[id].splice(idx,1); save(); render(); }); del.className += ' del';
-        act.appendChild(del);
-        card.appendChild(act); body.appendChild(card);
-      });
+      if (!mine.length) {
+        var e = document.createElement('div'); e.className = 'empty';
+        e.textContent = (search || Object.keys(activeTags).length) ? 'Nothing matches here.' : 'Nothing here yet.';
+        body.appendChild(e);
+      }
+      mine.forEach(function (k) { body.appendChild(taskCard(k, tasks[k], ci)); });
       col.appendChild(body);
-      var add = document.createElement('div'); add.className = 'add';
-      var inp = document.createElement('input'); inp.placeholder = 'Add to ' + label + '…';
-      var btn = document.createElement('button'); btn.textContent = '+';
-      function commit() { var v = inp.value.trim(); if (!v) return; state[id].push(v); inp.value=''; save(); render(); }
-      btn.addEventListener('click', commit);
-      inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') commit(); });
-      add.appendChild(inp); add.appendChild(btn); col.appendChild(add);
       board.appendChild(col);
     });
   }
-  function mkBtn(t, fn) { var b = document.createElement('button'); b.textContent = t; b.addEventListener('click', fn); return b; }
-  function move(from, idx, to) { var it = state[from].splice(idx,1)[0]; state[to].push(it); save(); render(); }
+
+  function taskCard(key, t, ci) {
+    var el = document.createElement('div'); el.className = 'task';
+
+    var ti = document.createElement('div'); ti.className = 'ttitle'; ti.textContent = t.title || '(untitled)';
+    el.appendChild(ti);
+
+    if (t.desc) { var d = document.createElement('div'); d.className = 'tdesc'; d.textContent = t.desc; el.appendChild(d); }
+
+    if (t.tags && t.tags.length) {
+      var tw = document.createElement('div'); tw.className = 'ttags';
+      t.tags.forEach(function (tag) {
+        var c = document.createElement('span'); c.className = 'ttag'; c.textContent = '#' + tag;
+        c.addEventListener('click', function () { toggleTag(tag); });
+        tw.appendChild(c);
+      });
+      el.appendChild(tw);
+    }
+
+    var foot = document.createElement('div'); foot.className = 'tfoot';
+    var by = document.createElement('span'); by.className = 'tby'; by.textContent = t.by || 'anonymous';
+    foot.appendChild(by);
+    if (ci > 0) foot.appendChild(mkBtn('←', function () { moveTask(key, -1); }));
+    if (ci < COLS.length - 1) foot.appendChild(mkBtn('→', function () { moveTask(key, 1); }));
+    var del = mkBtn('✕', function () { removeTask(key); }); del.className = 'del';
+    foot.appendChild(del);
+    el.appendChild(foot);
+    return el;
+  }
+
+  function mkBtn(txt, fn) { var b = document.createElement('button'); b.textContent = txt; b.addEventListener('click', fn); return b; }
+
+  function renderTagCloud() {
+    var counts = {};
+    Object.keys(tasks).forEach(function (k) {
+      (tasks[k].tags || []).forEach(function (tag) { counts[tag] = (counts[tag] || 0) + 1; });
+    });
+    var cloud = document.getElementById('tagcloud');
+    cloud.innerHTML = '';
+    var tagList = Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a] || a.localeCompare(b); });
+    tagList.forEach(function (tag) {
+      var c = document.createElement('span');
+      c.className = 'tagchip' + (activeTags[tag] ? ' on' : '');
+      c.textContent = '#' + tag + ' ' + counts[tag];
+      c.addEventListener('click', function () { toggleTag(tag); });
+      cloud.appendChild(c);
+    });
+    if (Object.keys(activeTags).length || search) {
+      var clr = document.createElement('button'); clr.className = 'clearf'; clr.textContent = 'clear filters';
+      clr.addEventListener('click', function () { activeTags = {}; search = ''; document.getElementById('search').value = ''; render(); });
+      cloud.appendChild(clr);
+    }
+  }
 
   // ---- socket ----
   var HOST = location.origin, dt;
