@@ -8,27 +8,27 @@
 /* ── FONTS ── */
 @font-face {
   font-family: 'Michroma';
-  src: url('https://raw.githubusercontent.com/Mudlark-Media-Network/mudlarkmedia.github.io/main/website/Style Guide/Fonts/Michroma/Michroma-Regular.ttf') format('truetype');
+  src: url('Style Guide/Fonts/Michroma/Michroma-Regular.ttf') format('truetype');
   font-weight: 100 1000; font-style: normal; font-display: swap;
 }
 @font-face {
   font-family: 'Public Sans';
-  src: url('https://raw.githubusercontent.com/Mudlark-Media-Network/mudlarkmedia.github.io/main/website/Style Guide/Fonts/Public_Sans/static/PublicSans-Regular.ttf') format('truetype');
+  src: url('Style Guide/Fonts/Public_Sans/static/PublicSans-Regular.ttf') format('truetype');
   font-weight: 100 1000; font-style: normal; font-display: swap;
 }
 @font-face {
   font-family: 'Public Sans';
-  src: url('https://raw.githubusercontent.com/Mudlark-Media-Network/mudlarkmedia.github.io/main/website/Style Guide/Fonts/Public_Sans/static/PublicSans-Italic.ttf') format('truetype');
+  src: url('Style Guide/Fonts/Public_Sans/static/PublicSans-Italic.ttf') format('truetype');
   font-weight: 100 1000; font-style: italic; font-display: swap;
 }
 @font-face {
   font-family: 'Orbitron';
-  src: url('https://raw.githubusercontent.com/Mudlark-Media-Network/mudlarkmedia.github.io/main/website/Style Guide/Fonts/Orbitron/static/Orbitron-Regular.ttf') format('truetype');
+  src: url('Style Guide/Fonts/Orbitron/static/Orbitron-Regular.ttf') format('truetype');
   font-weight: 100 900; font-style: normal; font-display: swap;
 }
 @font-face {
   font-family: 'Azeret Mono';
-  src: url('https://raw.githubusercontent.com/Mudlark-Media-Network/mudlarkmedia.github.io/main/website/Style Guide/Fonts/Azeret_Mono/static/AzeretMono-Regular.ttf') format('truetype');
+  src: url('Style Guide/Fonts/Azeret_Mono/static/AzeretMono-Regular.ttf') format('truetype');
   font-weight: 300 700; font-style: normal; font-display: swap;
 }
 

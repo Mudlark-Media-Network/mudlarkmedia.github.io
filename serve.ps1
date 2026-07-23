@@ -62,6 +62,9 @@ try {
         $res = $ctx.Response
 
         $relPath = $req.Url.AbsolutePath.TrimStart('/')
+        # AbsolutePath leaves %-escapes encoded (e.g. "Style%20Guide"); decode
+        # so paths with spaces resolve, matching how GitHub Pages serves them.
+        $relPath = [System.Uri]::UnescapeDataString($relPath)
         if ($relPath -eq '') { $relPath = 'website/pages/home.html' }
 
         $relPath = $relPath -replace '/', [System.IO.Path]::DirectorySeparatorChar
