@@ -83,6 +83,24 @@
   .row .ic.vid{background:var(--gold);} .row .ic.aud{background:var(--green);} .row .ic.img{background:#7a9ec0;}
   .row a.t{text-decoration:none;} .row a.t:hover{color:var(--gold);}
 
+  /* documents → mind map */
+  .row .sel{appearance:none;width:15px;height:15px;border:1px solid var(--ink-mute);border-radius:3px;cursor:pointer;flex:0 0 auto;position:relative;}
+  .row .sel:checked{background:var(--gold);border-color:var(--gold);}
+  .row .sel:checked::after{content:'✓';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--bg);font-size:10px;}
+  .row .tonode{font-family:var(--mono);font-size:13px;line-height:1;color:var(--ink-mute);background:none;border:1px solid transparent;border-radius:3px;padding:4px 7px;cursor:pointer;flex:0 0 auto;transition:color .12s,border-color .12s;}
+  .row .tonode:hover{color:var(--gold);border-color:var(--gold-line);}
+  .selbar{display:none;align-items:center;justify-content:space-between;gap:10px;margin:2px 2px 8px;padding:8px 10px;background:var(--card);border:1px solid var(--gold-line);border-radius:5px;}
+  .selbar.open{display:flex;}
+  .selbar .sc{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);}
+  .sentnote{display:none;margin:2px 2px 8px;padding:8px 10px;font-family:var(--mono);font-size:10px;letter-spacing:.06em;color:var(--green);background:var(--card);border:1px solid var(--line);border-radius:5px;}
+  .sentnote.open{display:block;}
+  .sentnote a{color:var(--gold);cursor:pointer;text-decoration:underline;}
+  .cardrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:2px 2px 4px;padding:10px;border-top:1px solid var(--line);}
+  .cardrow .cl{font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-mute);}
+  .cards{display:flex;gap:6px;flex-wrap:wrap;}
+  .cards button{font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);background:transparent;border:1px solid var(--line);border-radius:3px;padding:5px 9px;cursor:pointer;transition:color .12s,border-color .12s;}
+  .cards button:hover{color:var(--gold);border-color:var(--gold-line);}
+
   /* to-do */
   .todo{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:5px;}
   .todo:hover{background:rgba(255,255,255,.03);}
@@ -167,10 +185,11 @@
       <div class="panel">
         <div class="panel-head"><h2>Mind Map</h2><a class="btn-s" href="mindmap.html?b=default">Open Mind Map →</a></div>
         <div class="panel-body">
-          <div class="row"><div class="body">
-            <div class="t">The general board</div>
-            <div class="m">Lay out people, places, events and documents, and how they connect. Every project gets its own board too.</div>
-          </div></div>
+          <div class="sentnote" id="dash-node-note"></div>
+          <div class="cardrow">
+            <span class="cl">New node</span>
+            <div class="cards" id="dash-cards"></div>
+          </div>
         </div>
       </div>
     </div>
@@ -200,6 +219,11 @@
         <div class="boardcard">
           <div class="bt"><div class="t">Project board</div><div class="m" id="ov-board-state">Checking…</div></div>
           <button class="btn-s" id="ov-open-board">Open →</button>
+        </div>
+        <div class="sentnote" id="ov-node-note"></div>
+        <div class="cardrow">
+          <span class="cl">New node</span>
+          <div class="cards" id="ov-cards"></div>
         </div>
       </div>
 
@@ -258,22 +282,160 @@
   function extOf(name,mime){ var m=(name||'').match(/\.([a-z0-9]{1,5})$/i); if(m) return m[1]; if(/pdf/.test(mime)) return 'pdf'; if(/video/.test(mime)) return 'vid'; if(/audio/.test(mime)) return 'aud'; if(/image/.test(mime)) return 'img'; return 'file'; }
   function typeClass(mime,name){ var s=(mime||'')+' '+(name||''); if(/video|\.mp4|\.mov|\.webm/i.test(s)) return 'vid'; if(/audio|\.mp3|\.wav|\.m4a/i.test(s)) return 'aud'; if(/image|\.jpg|\.jpeg|\.png|\.gif|\.webp/i.test(s)) return 'img'; return ''; }
 
-  function docRow(d){
+  // ================= format cards =================
+  // Mirror of NODE_TEMPLATES in mindmap.html — that file is the source of truth.
+  // Duplicated rather than shared because each tool is its own standalone file
+  // with no shared runtime. When these move to Firebase, both read from there.
+  var NODE_TEMPLATES = [
+    { name:'Blank',        fields:[] },
+    { name:'Person',       fields:['Name','DOB','Role','Affiliation','Contact'] },
+    { name:'Organization', fields:['Name','Type','Founded','Location','Principals'] },
+    { name:'Event',        fields:['What','When','Where','Who','Source'] },
+    { name:'Document',     fields:['Title','Author','Date','Type','Source'] },
+    { name:'Location',     fields:['Name','Address','Coordinates','Notes'] },
+    { name:'Claim',        fields:['Claim','Made by','Date','Evidence','Status'] }
+  ];
+
+  // Render the card buttons into a row. Picking one queues a blank node of that
+  // shape to the Mind Map's tray — same seam the documents use, so it waits to
+  // be placed rather than landing on someone's board unannounced.
+  function wireCardRow(rowId, noteId, getPid){
+    var row=document.getElementById(rowId), note=document.getElementById(noteId);
+    if(!row) return;
+    NODE_TEMPLATES.forEach(function(tpl){
+      var b=document.createElement('button');
+      b.textContent=tpl.name;
+      b.title = tpl.fields.length ? tpl.fields.join(' · ') : 'An empty node';
+      b.addEventListener('click', function(){ queueTemplateNode(tpl, getPid(), note); });
+      row.appendChild(b);
+    });
+  }
+
+  function queueTemplateNode(tpl, pid, noteEl){
+    if(!db) return;
+    db.ref('projects/'+pid+'/graph/inbox').push({
+      title: tpl.name,
+      template: tpl.name,
+      metadata: tpl.fields.map(function(f){ return f+': '; }).join('\n'),
+      source: 'card',
+      by: myName,
+      at: firebase.database.ServerValue.TIMESTAMP
+    }).then(function(){
+      showSentNote(noteEl, 'a ' + tpl.name.toLowerCase() + ' node');
+    }).catch(function(err){
+      if(noteEl){ noteEl.textContent='Could not send to the Mind Map: '+err.message; noteEl.classList.add('open'); }
+    });
+  }
+
+  function showSentNote(noteEl, what){
+    if(!noteEl) return;
+    noteEl.innerHTML = what + ' waiting on the Mind Map <a>Open →</a>';
+    noteEl.classList.add('open');
+    noteEl.querySelector('a').addEventListener('click', function(){ loadNode('graph'); });
+    clearTimeout(noteEl._t);
+    noteEl._t = setTimeout(function(){ noteEl.classList.remove('open'); }, 8000);
+  }
+
+  // ================= documents → mind map =================
+  // A document becomes a node by way of the graph inbox: we push an entry to
+  // projects/<pid>/graph/inbox and the Mind Map picks it up. Nothing is written
+  // to the board state itself — that node belongs to the Mind Map alone, and
+  // writing it from here would race its own save. The entry waits in the Mind
+  // Map's tray until someone drags it onto the canvas.
+  function docToInboxEntry(d){
+    return {
+      title: d.name || 'Document',
+      template: 'Document',
+      metadata: [
+        'Title: ' + (d.name || ''),
+        'Author: ',
+        'Date: ' + (d.at ? new Date(d.at).toISOString().slice(0,10) : ''),
+        'Type: ' + (d.mime || ''),
+        'Source: Archive · uploaded by ' + (d.by || 'anonymous')
+      ].join('\n'),
+      source: 'archive',
+      fileId: d.fileId || '',
+      attachment: {
+        name: d.name || '', type: d.mime || '', size: Number(d.size) || 0,
+        title: d.name || '', description: '',
+        date: d.at ? new Date(d.at).toISOString() : '',
+        uploader: d.by || 'anonymous', location: 'drive',
+        url: d.link || '', dataUrl: d.link || '', fileId: d.fileId || ''
+      },
+      by: myName,
+      at: firebase.database.ServerValue.TIMESTAMP
+    };
+  }
+
+  function sendDocsToBoard(docs, pid, noteEl){
+    if(!db || !docs.length) return;
+    var writes = docs.map(function(d){ return db.ref('projects/'+pid+'/graph/inbox').push(docToInboxEntry(d)); });
+    Promise.all(writes).then(function(){
+      showSentNote(noteEl, docs.length + (docs.length===1?' node':' nodes'));
+    }).catch(function(err){
+      if(noteEl){ noteEl.textContent = 'Could not send to the Mind Map: '+err.message; noteEl.classList.add('open'); }
+    });
+  }
+
+  function docRow(d, ctx){
     var row=document.createElement('div'); row.className='row';
+
+    var sel=document.createElement('input'); sel.type='checkbox'; sel.className='sel'; sel.title='Select';
+    sel.addEventListener('change', function(){
+      if(sel.checked) ctx.selected.set(ctx.keyOf(d), d); else ctx.selected.delete(ctx.keyOf(d));
+      ctx.refreshBar();
+    });
+    row.appendChild(sel);
+
     var ic=document.createElement('span'); ic.className='ic '+typeClass(d.mime,d.name); ic.textContent=extOf(d.name,d.mime); row.appendChild(ic);
     var body=document.createElement('div'); body.className='body';
     var a=document.createElement('a'); a.className='t'; a.href=d.link; a.target='_blank'; a.rel='noopener noreferrer'; a.textContent=d.name;
     var m=document.createElement('div'); m.className='m'; m.textContent=fmtSize(d.size)+' · '+(d.by||'anonymous');
     body.appendChild(a); body.appendChild(m); row.appendChild(body);
+
+    var toNode=document.createElement('button'); toNode.className='tonode'; toNode.textContent='→'; toNode.title='Make a Mind Map node from this document';
+    toNode.addEventListener('click', function(e){ e.stopPropagation(); sendDocsToBoard([d], ctx.pid, ctx.note); });
+    row.appendChild(toNode);
+
     return row;
   }
 
-  function renderDocsInto(el, val, emptyMsg){
+  function renderDocsInto(el, val, emptyMsg, pid){
     var items = val || {}; var keys = Object.keys(items);
     el.innerHTML='';
     if(!keys.length){ el.innerHTML='<div class="empty">'+emptyMsg+'</div>'; return 0; }
     keys.sort(function(a,b){ return (items[b].at||0)-(items[a].at||0); });
-    keys.slice(0,12).forEach(function(k){ el.appendChild(docRow(items[k])); });
+
+    // Selection bar + confirmation note live at the top of the list.
+    var note=document.createElement('div'); note.className='sentnote';
+    var bar=document.createElement('div'); bar.className='selbar';
+    var count=document.createElement('span'); count.className='sc';
+    var make=document.createElement('button'); make.className='btn-s';
+    bar.appendChild(count); bar.appendChild(make);
+    el.appendChild(note); el.appendChild(bar);
+
+    var ctx = {
+      pid: pid || GENERAL,
+      note: note,
+      selected: new Map(),
+      keyOf: function(d){ return (d.fileId||'') + '|' + (d.name||'') + '|' + (d.at||''); },
+      refreshBar: function(){
+        var n = ctx.selected.size;
+        bar.classList.toggle('open', n > 0);
+        count.textContent = n + (n===1?' document selected':' documents selected');
+        make.textContent = 'Make ' + n + (n===1?' node →':' nodes →');
+      }
+    };
+    make.addEventListener('click', function(){
+      var docs = Array.from(ctx.selected.values());
+      sendDocsToBoard(docs, ctx.pid, note);
+      ctx.selected.clear();
+      el.querySelectorAll('input.sel').forEach(function(c){ c.checked=false; });
+      ctx.refreshBar();
+    });
+    ctx.refreshBar();
+
+    keys.slice(0,12).forEach(function(k){ el.appendChild(docRow(items[k], ctx)); });
     return keys.length;
   }
 
@@ -339,13 +501,16 @@
   wireDropzone('dash-dz','dash-pick','dash-file','dash-uploads', function(){ return GENERAL; });
   wireDropzone('ov-dz','ov-pick','ov-file','ov-uploads', function(){ return projectId; });
 
+  wireCardRow('dash-cards','dash-node-note', function(){ return GENERAL; });
+  wireCardRow('ov-cards','ov-node-note', function(){ return projectId; });
+
   // ================= GLOBAL DASHBOARD =================
   if (projectsRef) {
     projectsRef.on('value', function(snap){ projects = snap.val() || {}; if(!projectId) renderProjects(); refreshCrumb(); });
   }
   if (db) {
     db.ref('projects/'+GENERAL+'/docs').on('value', function(snap){
-      renderDocsInto(document.getElementById('dash-docs'), snap.val(), 'No files yet. Drop one above.');
+      renderDocsInto(document.getElementById('dash-docs'), snap.val(), 'No files yet. Drop one above.', GENERAL);
     }, function(){ document.getElementById('dash-docs').innerHTML='<div class="empty">Archive unavailable.</div>'; });
   }
 
@@ -418,7 +583,7 @@
 
     ovDocsRef = db.ref('projects/'+pid+'/docs');
     ovDocsRef.on('value', function(snap){
-      var n = renderDocsInto(document.getElementById('ov-docs-list'), snap.val(), 'No documents yet. Drop one above.');
+      var n = renderDocsInto(document.getElementById('ov-docs-list'), snap.val(), 'No documents yet. Drop one above.', pid);
       document.getElementById('ov-docs').textContent = n;
     });
 

@@ -66,6 +66,16 @@
   .file .open:hover{background:var(--gold);color:var(--bg);}
   .file .rm{font-family:var(--mono);font-size:9px;color:var(--ink-mute);background:none;border:1px solid var(--line);border-radius:3px;padding:5px 8px;cursor:pointer;flex:0 0 auto;}
   .file .rm:hover{color:var(--red);border-color:var(--red);}
+  .file .sel{appearance:none;width:15px;height:15px;border:1px solid var(--ink-mute);border-radius:3px;cursor:pointer;flex:0 0 auto;position:relative;}
+  .file .sel:checked{background:var(--gold);border-color:var(--gold);}
+  .file .sel:checked::after{content:'✓';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--bg);font-size:10px;}
+  .file .tonode{font-family:var(--mono);font-size:13px;line-height:1;color:var(--ink-mute);background:none;border:1px solid var(--line);border-radius:3px;padding:4px 8px;cursor:pointer;flex:0 0 auto;transition:color .12s,border-color .12s;}
+  .file .tonode:hover{color:var(--gold);border-color:var(--gold-line);}
+  .selbar{display:none;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;padding:10px 12px;background:var(--card);border:1px solid var(--gold-line);border-radius:5px;}
+  .selbar.open{display:flex;}
+  .selbar .sc{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);}
+  .selbar button{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);background:transparent;border:1px solid var(--gold-line);border-radius:3px;padding:6px 12px;cursor:pointer;}
+  .selbar button:hover{background:var(--gold);color:var(--bg);}
   .empty{color:var(--ink-mute);font-style:italic;font-size:13px;padding:22px 4px;text-align:center;}
   .note{font-family:var(--mono);font-size:10px;color:var(--ink-mute);margin-top:14px;line-height:1.5;}
 </style>
@@ -85,6 +95,10 @@
       <p class="hint">Any file — PDF to music video. Stored in Google Drive, shared by link.</p>
     </div>
     <div class="uploads" id="uploads"></div>
+    <div class="selbar" id="selbar">
+      <span class="sc" id="selcount">0 documents selected</span>
+      <button id="selmake">Make 0 nodes →</button>
+    </div>
     <div class="list" id="list"><div class="empty">Loading…</div></div>
     <p class="note" id="note"></p>
   </div>
@@ -204,22 +218,89 @@
     return { el: el, sub: s, bar: bar };
   }
 
+  // ---- documents → mind map ----
+  // Push an entry to projects/<id>/graph/inbox. The Mind Map owns its board
+  // state and rewrites it wholesale, so nothing here writes graph/state; the
+  // entry waits in the Mind Map's tray until someone places it on the canvas.
+  var selected = new Map();
+
+  function docToInboxEntry(d) {
+    return {
+      title: d.name || 'Document',
+      template: 'Document',
+      metadata: [
+        'Title: ' + (d.name || ''),
+        'Author: ',
+        'Date: ' + (d.at ? new Date(d.at).toISOString().slice(0, 10) : ''),
+        'Type: ' + (d.mime || ''),
+        'Source: Archive · uploaded by ' + (d.by || 'anonymous')
+      ].join('\n'),
+      source: 'archive',
+      fileId: d.fileId || '',
+      attachment: {
+        name: d.name || '', type: d.mime || '', size: Number(d.size) || 0,
+        title: d.name || '', description: '',
+        date: d.at ? new Date(d.at).toISOString() : '',
+        uploader: d.by || 'anonymous', location: 'drive',
+        url: d.link || '', dataUrl: d.link || '', fileId: d.fileId || ''
+      },
+      by: myName,
+      at: firebase.database.ServerValue.TIMESTAMP
+    };
+  }
+
+  function sendToBoard(docs) {
+    if (!docs.length) return;
+    var inbox = firebase.database().ref('projects/' + projectId + '/graph/inbox');
+    Promise.all(docs.map(function (d) { return inbox.push(docToInboxEntry(d)); }))
+      .then(function () {
+        showNote(docs.length + (docs.length === 1 ? ' node' : ' nodes') + ' waiting on the Mind Map — open it to place them.');
+        dirty();
+      })
+      .catch(function (err) { showNote('Could not send to the Mind Map: ' + err.message); });
+  }
+
+  function refreshSelBar() {
+    var bar = document.getElementById('selbar');
+    var n = selected.size;
+    bar.classList.toggle('open', n > 0);
+    document.getElementById('selcount').textContent = n + (n === 1 ? ' document selected' : ' documents selected');
+    document.getElementById('selmake').textContent = 'Make ' + n + (n === 1 ? ' node →' : ' nodes →');
+  }
+
+  document.getElementById('selmake').addEventListener('click', function () {
+    sendToBoard(Array.from(selected.values()));
+    selected.clear();
+    document.querySelectorAll('#list input.sel').forEach(function (c) { c.checked = false; });
+    refreshSelBar();
+  });
+
   // ---- render index ----
   function render(items) {
     var list = document.getElementById('list');
     var keys = Object.keys(items);
+    selected.clear(); refreshSelBar();
     if (!keys.length) { list.innerHTML = '<div class="empty">No files yet. Drop one above.</div>'; return; }
     keys.sort(function (a, b) { return (items[b].at || 0) - (items[a].at || 0); });
     list.innerHTML = '';
     keys.forEach(function (k) {
       var d = items[k];
       var row = document.createElement('div'); row.className = 'file';
+      var sel = document.createElement('input'); sel.type = 'checkbox'; sel.className = 'sel'; sel.title = 'Select';
+      sel.addEventListener('change', function () {
+        if (sel.checked) selected.set(k, d); else selected.delete(k);
+        refreshSelBar();
+      });
+      row.appendChild(sel);
       var ic = document.createElement('span'); ic.className = 'ic ' + typeClass(d.mime, d.name); ic.textContent = extOf(d.name, d.mime); row.appendChild(ic);
       var body = document.createElement('div'); body.className = 'fbody';
       var fn = document.createElement('div'); fn.className = 'fn';
       var a = document.createElement('a'); a.href = d.link; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = d.name; fn.appendChild(a);
       var fm = document.createElement('div'); fm.className = 'fm'; fm.textContent = fmtSize(d.size) + ' · ' + (d.by || 'anon');
       body.appendChild(fn); body.appendChild(fm); row.appendChild(body);
+      var toNode = document.createElement('button'); toNode.className = 'tonode'; toNode.textContent = '→'; toNode.title = 'Make a Mind Map node from this document';
+      toNode.addEventListener('click', function () { sendToBoard([d]); });
+      row.appendChild(toNode);
       var open = document.createElement('a'); open.className = 'open'; open.href = d.link; open.target = '_blank'; open.rel = 'noopener noreferrer'; open.textContent = 'Open'; row.appendChild(open);
       var rm = document.createElement('button'); rm.className = 'rm'; rm.textContent = 'Remove';
       rm.addEventListener('click', function () { if (docsRef) docsRef.child(k).remove(); dirty(); });

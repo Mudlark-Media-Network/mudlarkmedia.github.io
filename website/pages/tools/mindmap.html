@@ -1370,60 +1370,95 @@
       padding: 0;
       cursor: pointer;
     }
-    .collab-auth-btn {
-      background: rgba(255,255,255,0.03);
-      color: rgba(255,255,255,0.82);
-      border: 1px solid rgba(255,255,255,0.12);
-      padding: 8px;
+    /* ── Format-card picker (the + Node popover) ───────────────────────── */
+    .tpl-picker {
+      position: fixed;
+      z-index: 4000;
+      background: rgba(8,8,8,0.97);
+      border: 1px solid rgba(255,255,255,0.14);
       border-radius: 6px;
-      cursor: pointer;
-      font-size: 10px;
-      letter-spacing: 0.8px;
-      text-transform: uppercase;
-      font-family: inherit;
+      padding: 4px;
       display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      flex: 1;
-      transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.12s ease, box-shadow 0.18s ease;
-    }
-    .collab-auth-btn:hover {
-      background: var(--accent-soft);
-      border-color: var(--accent-line);
-      color: #fff;
-      transform: translateY(-1px);
-      box-shadow: 0 0 16px rgba(207,125,58,0.2);
-    }
-    .collab-auth-btn:active { transform: translateY(0); }
-    .collab-auth-btn svg {
-      width: 17px;
-      height: 17px;
-      fill: currentColor;
-    }
-    .collab-auth-btn.icon-only { flex: 0 0 auto; padding: 6px 9px; }
-    .collab-auth-btn.icon-only svg { width: 15px; height: 15px; }
-    .collab-email-form {
-      display: none;
       flex-direction: column;
-      gap: 5px;
-      margin-top: 4px;
+      min-width: 210px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.6);
     }
-    .collab-email-form.open {
-      display: flex;
-    }
-    .collab-email-form input {
-      background: rgba(0,0,0,0.4);
-      border: 1px solid rgba(255,255,255,0.1);
-      border-radius: 3px;
-      color: rgba(255,255,255,0.92);
-      padding: 4px 6px;
-      font-size: 10px;
-      outline: none;
+    .tpl-opt {
+      background: transparent;
+      border: none;
+      border-radius: 4px;
+      color: rgba(255,255,255,0.9);
       font-family: inherit;
+      text-align: left;
+      padding: 7px 9px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
     }
-    .collab-email-form input:focus {
-      border-color: rgba(255,255,255,0.4);
+    .tpl-opt:hover { background: var(--accent-soft); }
+    .tpl-name { font-size: 11px; letter-spacing: 0.6px; text-transform: uppercase; }
+    .tpl-fields { font-size: 9px; color: rgba(255,255,255,0.45); }
+
+    /* ── Unplaced tray — documents waiting to become nodes ─────────────── */
+    #node-tray {
+      position: fixed;
+      left: 50%;
+      bottom: 14px;
+      transform: translateX(-50%);
+      z-index: 3500;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      max-width: min(880px, 92vw);
+      padding: 8px 10px;
+      background: rgba(8,8,8,0.94);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 8px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.55);
+    }
+    #node-tray.open { display: flex; }
+    .tray-label {
+      font-size: 9px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.45);
+      white-space: nowrap;
+      padding-right: 4px;
+      border-right: 1px solid rgba(255,255,255,0.12);
+    }
+    .tray-cards {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding: 2px;
+    }
+    .tray-card {
+      flex: 0 0 auto;
+      max-width: 190px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 5px;
+      padding: 6px 9px;
+      cursor: grab;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .tray-card:active { cursor: grabbing; }
+    .tray-card:hover { border-color: var(--accent-line); background: var(--accent-soft); }
+    .tray-card .tc-title {
+      font-size: 11px;
+      color: rgba(255,255,255,0.92);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .tray-card .tc-sub {
+      font-size: 9px;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.45);
     }
     .collab-status {
       font-size: 9px;
@@ -1544,7 +1579,6 @@
   <div id="map"></div>
 
   <div id="toolbar-left" class="toolbar">
-    <button id="btn-add-pin">+ Pin</button>
     <button id="btn-add-node">+ Node</button>
   </div>
   <div id="toolbar-center">
@@ -1567,6 +1601,14 @@
 
   <aside id="sidebar"></aside>
 
+  <!-- Unplaced tray: documents sent over from the Archive, waiting to be placed.
+       Nothing here is on the board yet — drag a card onto the canvas to make it
+       a node. Hidden entirely while empty. -->
+  <div id="node-tray">
+    <span class="tray-label">Waiting<br><span id="tray-count">0</span></span>
+    <div class="tray-cards" id="tray-cards"></div>
+  </div>
+
   <!-- Floating Collaboration & Presence Widget -->
   <button id="btn-collab-toggle" class="collab-toggle-btn" title="Collaborators">
     <svg class="collab-ic" viewBox="0 0 24 24" fill="currentColor"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"></path></svg>
@@ -1582,20 +1624,12 @@
     <!-- Active User List (synced users render here) -->
     <div class="collab-user-list" id="collab-user-list"></div>
 
-    <!-- Signed-out: GitHub sign-in (icon only; commits files to the site) -->
-    <div class="collab-section" id="collab-auth-section">
-      <button class="collab-auth-btn" id="btn-auth-github" title="Sign in with GitHub to upload to site">
-        <svg viewBox="0 0 24 24"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"></path></svg>
-      </button>
-    </div>
-
-    <!-- Signed-in: identity + sign-out (icon) -->
-    <div class="collab-section" id="collab-profile-section" style="display:none;">
+    <!-- Identity. There are no accounts anywhere on this site — the name is just
+         what peers see on your cursor and what stamps the files you upload. -->
+    <div class="collab-section" id="collab-identity-section">
       <div class="collab-row">
-        <span class="collab-user-name" id="collab-profile-name">Signed In</span>
-        <button class="collab-auth-btn icon-only" id="btn-auth-logout" title="Sign out">
-          <svg viewBox="0 0 24 24"><path d="M16 13v-2H7V8l-5 4 5 4v-3zM20 3h-9v2h9v14h-9v2h9c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z"></path></svg>
-        </button>
+        <input type="text" id="collab-my-name" class="collab-name-input" placeholder="Your name" maxlength="40">
+        <input type="color" id="collab-my-color" class="collab-color-input" title="Your cursor colour">
       </div>
     </div>
   </div>
@@ -1747,9 +1781,7 @@
 
   <!-- Firebase App, Auth & Database V8 CDN -->
   <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
   <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-storage.js"></script>
 
   <script>
     // ====================================================================
@@ -1928,6 +1960,29 @@
       flipped: false,
       attachments: []
     };
+    // ── Format cards ────────────────────────────────────────────────────
+    // A node's metadata is a newline-delimited list rendered one line per row
+    // (see restyleNode), so a "format card" is nothing more than seed text with
+    // the labels already written. Pick one when adding a node and the editor
+    // opens with the fields laid out, waiting to be filled.
+    const NODE_TEMPLATES = [
+      { name: 'Blank',        fields: [] },
+      { name: 'Person',       fields: ['Name', 'DOB', 'Role', 'Affiliation', 'Contact'] },
+      { name: 'Organization', fields: ['Name', 'Type', 'Founded', 'Location', 'Principals'] },
+      { name: 'Event',        fields: ['What', 'When', 'Where', 'Who', 'Source'] },
+      { name: 'Document',     fields: ['Title', 'Author', 'Date', 'Type', 'Source'] },
+      { name: 'Location',     fields: ['Name', 'Address', 'Coordinates', 'Notes'] },
+      { name: 'Claim',        fields: ['Claim', 'Made by', 'Date', 'Evidence', 'Status'] }
+    ];
+    // Seed text for a card, optionally pre-filled: values maps field → value.
+    function templateSeed(tpl, values) {
+      values = values || {};
+      return tpl.fields.map(f => f + ': ' + (values[f] || '')).join('\n');
+    }
+    function findTemplate(name) {
+      return NODE_TEMPLATES.find(t => t.name === name) || NODE_TEMPLATES[0];
+    }
+
     // Fixed back-face height for a flipped node (base px; scaled by zoom + node width).
     // Metadata longer than this scrolls (.card-back has overflow-y:auto).
     // Nodes must NEVER grow to fit their content — they resize only on flip.
@@ -3005,6 +3060,16 @@
       hideSelPopup();
     }
 
+    // Convert screen (viewport) coords to a geographic position — the inverse of
+    // worldToClient below. Used when a tray card is dropped on the canvas.
+    function clientToLatLng(cx, cy) {
+      const rect = mapEl.getBoundingClientRect();
+      const c = project(view.lat, view.lng, view.zoom);
+      const wx = cx - rect.left - mapEl.clientWidth / 2 + c.x;
+      const wy = cy - rect.top - mapEl.clientHeight / 2 + c.y;
+      return unproject(wx, wy, view.zoom);
+    }
+
     // Convert an element's geographic position to screen (viewport) coords.
     function worldToClient(wx, wy) {
       const rect = mapEl.getBoundingClientRect();
@@ -3065,7 +3130,7 @@
 
     function showSelPopup() {
       const present = [
-        { kind: 'nodes', label: 'Nodes', n: msel.nodes.size },
+        { kind: 'nodes', label: 'Cards', n: msel.nodes.size },
         { kind: 'pins',  label: 'Pins',  n: msel.pins.size },
         { kind: 'lines', label: 'Lines', n: msel.lines.size },
       ].filter(t => t.n > 0);
@@ -3256,6 +3321,77 @@
         </div>
       `;
     }
+    // ── Shape toggle: card ⇆ pin ────────────────────────────────────────
+    // There is ONE kind of element. "Card" and "Pin" are two ways of drawing it,
+    // not two things you create. Internally they are still separate arrays with
+    // separate renderers and dock geometry, so switching rebuilds the element —
+    // but it keeps its id, so every line already attached to it stays attached.
+    function shapeField(kind) {
+      const opt = (val, label) => `<button type="button" data-shape="${val}"${kind === val ? ' class="active"' : ''}>${label}</button>`;
+      return `
+        <div class="field">
+          <label>Shape</label>
+          <div class="seg-toggle" id="f-shape">
+            ${opt('node', 'Card')}${opt('pin', 'Pin')}
+          </div>
+        </div>
+      `;
+    }
+    function wireShapeToggle(kind, id) {
+      const seg = document.getElementById('f-shape');
+      if (!seg) return;
+      seg.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-shape]');
+        if (!btn || btn.dataset.shape === kind) return;
+        convertElement(kind, id);
+      });
+    }
+
+    // Drop the runtime-only keys (DOM handles and layout caches) so the data
+    // can be re-hydrated as the other shape.
+    function stripRuntime(obj) {
+      const out = {};
+      for (const k of Object.keys(obj)) {
+        if (k === 'el' || k === 'dom' || k.startsWith('_last')) continue;
+        out[k] = obj[k];
+      }
+      return out;
+    }
+
+    // Convert in place. The spread against the target's defaults fills whatever
+    // the other shape needs while carrying every field the old shape had, so a
+    // card → pin → card round trip comes back with its label and width intact.
+    function convertElement(kind, id) {
+      if (kind === 'pin') {
+        const i = pins.findIndex(p => p.id === id);
+        if (i === -1) return;
+        const data = stripRuntime(pins[i]);
+        pins[i].el?.remove();
+        pins.splice(i, 1);
+        const node = { ...DEFAULT_NODE, ...data, el: null };
+        node.attachments = Array.isArray(data.attachments) ? data.attachments : [];
+        nodes.push(node);
+        createNodeEl(node);
+        placeNode(node, view.zoom);
+        render();
+        openNodeEditor(id);
+      } else {
+        const i = nodes.findIndex(n => n.id === id);
+        if (i === -1) return;
+        const data = stripRuntime(nodes[i]);
+        nodes[i].el?.remove();
+        nodes.splice(i, 1);
+        const pin = { ...DEFAULT_PIN, ...data, el: null };
+        pin.attachments = Array.isArray(data.attachments) ? data.attachments : [];
+        pins.push(pin);
+        createPinEl(pin);
+        placePin(pin, view.zoom);
+        render();
+        openPinEditor(id);
+      }
+      scheduleUnifiedSave();
+    }
+
     function wireVisToggle(target) {
       const seg = document.getElementById('f-vis');
       if (!seg) return;
@@ -3295,12 +3431,6 @@
     }
     async function handleFiles(files, target, list) {
       const boardId = getBoardId();
-      // Re-verify at upload time: if we hold a token but membership hasn't been
-      // confirmed yet (async race right after sign-in), check it now so a valid
-      // owner/member isn't wrongly treated as unauthorized.
-      let authorized = !!gitHubToken && isMudlarkMember;
-      if (gitHubToken && !isMudlarkMember) authorized = await refreshMudlarkMembership(githubUsername);
-      let warnedUnsaved = false;
       for (const file of files) {
         // 1) Collect user metadata before doing anything. Skip = don't add it.
         const meta = await promptFileMetadata(file);
@@ -3310,106 +3440,112 @@
           name: file.name, type: file.type, size: file.size,
           title: meta.title, description: meta.description,
           date: new Date().toISOString(),
-          uploader: githubUsername || myName || 'anonymous',
+          uploader: myName || 'anonymous',
           dataUrl: '', url: '', location: 'pending',
           uploading: true, progress: 0, indeterminate: false
         };
         target.attachments.push(att);
         renderAttachmentList(list, target);
 
-        // 2a) AUTHORIZED → commit straight to GitHub. The Contents API gives no
-        //     progress events, so show an indeterminate "committing…" state
-        //     instead of a 0% bar that would look frozen.
-        if (authorized) {
-          att.indeterminate = true;
-          renderAttachmentList(list, target);
-          const storedName = Date.now() + '_' + Math.random().toString(36).substr(2, 6) + '_' + file.name.replace(/[^\w.\-]+/g, '_');
-          att.storedName = storedName;
-          try {
-            const { path, downloadUrl } = await commitFileToGithub(boardId, file, storedName);
-            att.uploading = false; att.indeterminate = false;
-            att.location = 'github'; att.githubPath = path;
-            att.url = downloadUrl; att.dataUrl = downloadUrl;
-            refreshAttachments(target);
-            scheduleRender();
-            scheduleUnifiedSave();
-            updateBoardManifest(boardId);   // best-effort; never blocks the file
-          } catch (err) {
-            console.error('GitHub commit failed:', err);
-            att.uploading = false; att.indeterminate = false;
-            uiAlert('Could not commit "' + file.name + '" to the site:\n' + err.message +
-                  '\n\nKeeping a local copy instead — use Save to download it.');
-            await embedLocally(file, att, list, target);
-          }
-          continue;
-        }
-
-        // 2b) NOT AUTHORIZED → the file is NOT saved to the site. Warn once, then
-        //     stage to Firebase (temporary) with a watchdog so the bar can't hang.
-        if (!warnedUnsaved) {
-          warnedUnsaved = true;
-          uiAlert(
-            "You're signed in but not yet an authorized member of the Mudlark Media; consider joining to upload and save directly to the site. Uploaded files are NOT saved to the site — only staged temporarily.\n\n" +
-            "Use the Save button to download a local copy (ZIP) so your files aren't lost."
-          );
-        }
-        await stageToFirebaseOrLocal(file, att, list, target, boardId);
-      }
-    }
-
-    // base64-embed a file into an attachment (the always-works local fallback).
-    function embedLocally(file, att, list, target) {
-      return new Promise((resolve) => {
-        const reader = new FileReader();
-        reader.onload = (ev) => {
+        // 2) One path for every file on the whole site: the Apps Script gateway
+        //    mints a Drive ticket, the bytes go straight to Drive, the entry is
+        //    indexed in this project's Archive. No login, no size ceiling.
+        try {
+          const info = await driveUpload(file, (pct) => {
+            att.progress = pct; refreshAttachments(target);
+          });
           att.uploading = false; att.indeterminate = false;
-          att.dataUrl = ev.target.result; att.url = '';
-          att.location = 'local';
+          att.location = 'drive';
+          att.fileId = info.id;
+          att.url = att.dataUrl = info.link;
           refreshAttachments(target);
           scheduleRender();
           scheduleUnifiedSave();
-          resolve();
-        };
-        reader.onerror = () => { att.uploading = false; refreshAttachments(target); resolve(); };
-        reader.readAsDataURL(file);
-      });
+          // Index it so board attachments also appear in the project's Documents.
+          indexInArchive(boardId, info, att);
+        } catch (err) {
+          console.error('Drive upload failed:', err);
+          att.uploading = false; att.indeterminate = false;
+          const i = target.attachments.indexOf(att);
+          if (i !== -1) target.attachments.splice(i, 1);
+          refreshAttachments(target);
+          uiAlert('Could not upload "' + file.name + '":\n' + err.message);
+        }
+      }
     }
 
-    // Stage an unauthorized upload to Firebase Storage (temp). A 30s watchdog
-    // falls back to a local base64 copy if Storage stalls, so the bar never
-    // freezes (this was the old "stuck loading bar" failure mode).
-    function stageToFirebaseOrLocal(file, att, list, target, boardId) {
-      return new Promise((resolve) => {
-        if (!(storage && firebaseInitialized)) { embedLocally(file, att, list, target).then(resolve); return; }
-        const uniqueName = Date.now() + '_' + Math.random().toString(36).substr(2, 6) + '_' + file.name;
-        const storagePath = `projects/${boardId}/docs/${uniqueName}`;
-        const uploadTask = storage.ref(storagePath).put(file);
-        let done = false;
-        const finish = () => { if (done) return; done = true; clearTimeout(watch); resolve(); };
-        const watch = setTimeout(() => {
-          if (done) return;
-          try { uploadTask.cancel(); } catch (_) {}   // cancel → error handler → embedLocally
-        }, 30000);
-        uploadTask.on('state_changed',
-          (snap) => { att.progress = (snap.bytesTransferred / snap.totalBytes) * 100; refreshAttachments(target); },
-          (err) => {
-            console.warn('Firebase Storage staging failed, embedding locally:', err && err.message);
-            embedLocally(file, att, list, target).then(finish);
-          },
-          () => {
-            uploadTask.snapshot.ref.getDownloadURL().then(url => {
-              att.uploading = false; att.indeterminate = false;
-              att.dataUrl = url; att.url = url;
-              att.location = 'firebase'; att.storagePath = storagePath;
-              refreshAttachments(target);
-              scheduleRender();
-              scheduleUnifiedSave();
-              finish();
-            }).catch(() => embedLocally(file, att, list, target).then(finish));
-          }
-        );
-      });
+    // ── The upload gateway ─────────────────────────────────────────────────
+    // Identical to the Archive's (docs.html) and the Workspace Hub's
+    // (project.html): a Google Apps Script deployed "Execute as: Me" mints a
+    // short-lived Drive token; the browser then uploads DIRECTLY to Drive.
+    // Direct matters — Apps Script caps a request at 50 MB, Drive does not.
+    var GATEWAY_URL = "https://script.google.com/macros/s/AKfycbyWu-F5C3HNWdx5EC57FalKbJesEAFV_whCLdRzmHbtQTJbg88Dw7aNXlGewdENcJgC/exec";
+    let driveTicket = null, driveTicketExpiry = 0;
+
+    function getTicket() {
+      if (driveTicket && Date.now() < driveTicketExpiry) return Promise.resolve(driveTicket);
+      return fetch(GATEWAY_URL + '?action=ticket')
+        .then(r => { if (!r.ok) throw new Error('Upload gateway unreachable (' + r.status + ')'); return r.json(); })
+        .then(d => {
+          if (d.error) throw new Error(d.error);
+          driveTicket = d; driveTicketExpiry = Date.now() + 55 * 60 * 1000;  // tokens run ~1hr
+          return driveTicket;
+        });
     }
+
+    // Upload one File to Drive, public-by-link. onProgress gets 0–100.
+    // Resolves to { id, name, mime, size, link }.
+    async function driveUpload(file, onProgress) {
+      const t = await getTicket();
+      // 1. open a resumable session
+      const sess = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id,name,mimeType,size,webViewLink', {
+        method: 'POST',
+        headers: { Authorization: 'Bearer ' + t.token, 'Content-Type': 'application/json; charset=UTF-8' },
+        body: JSON.stringify({ name: file.name, parents: [t.folderId] })
+      });
+      if (!sess.ok) throw new Error('Could not start upload (' + sess.status + ')');
+      const uploadUrl = sess.headers.get('Location');
+
+      // 2. PUT the bytes with real progress — no size ceiling on this leg
+      const info = await new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open('PUT', uploadUrl);
+        xhr.setRequestHeader('Content-Type', file.type || 'application/octet-stream');
+        xhr.upload.onprogress = (e) => { if (e.lengthComputable && onProgress) onProgress(e.loaded / e.total * 100); };
+        xhr.onload = () => (xhr.status >= 200 && xhr.status < 300)
+          ? resolve(JSON.parse(xhr.responseText))
+          : reject(new Error('Upload failed (' + xhr.status + ')'));
+        xhr.onerror = () => reject(new Error('Network error during upload'));
+        xhr.send(file);
+      });
+
+      // 3. make it link-shareable so viewers need no account
+      await fetch('https://www.googleapis.com/drive/v3/files/' + info.id + '/permissions', {
+        method: 'POST',
+        headers: { Authorization: 'Bearer ' + t.token, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ role: 'reader', type: 'anyone' })
+      });
+
+      return {
+        id: info.id, name: info.name,
+        mime: info.mimeType || file.type || '',
+        size: Number(info.size || file.size || 0),
+        link: info.webViewLink || ('https://drive.google.com/file/d/' + info.id + '/view')
+      };
+    }
+
+    // Mirror a board attachment into the project's Archive index, so a file
+    // dropped on a node also shows up in the Workspace Hub's Documents panel.
+    function indexInArchive(boardId, info, att) {
+      if (!(firebaseInitialized && database)) return;
+      database.ref('projects/' + boardId + '/docs').push({
+        name: info.name, fileId: info.id, link: info.link,
+        mime: info.mime, size: info.size,
+        title: att.title || '', description: att.description || '',
+        by: myName || 'anonymous', at: firebase.database.ServerValue.TIMESTAMP
+      }).catch(e => console.warn('Archive index write failed:', e && e.message));
+    }
+
     function renderAttachmentList(list, target) {
       list.innerHTML = '';
       (target.attachments || []).forEach((att, i) => {
@@ -3456,14 +3592,17 @@
         a.title = (att.description ? att.description + '\n\n' : '') + att.name;
         main.appendChild(a);
 
-        // Location badge — where this file actually lives.
+        // Location badge — where this file actually lives. 'drive' is the only
+        // route now; 'github'/'firebase'/'local' are legacy attachments still on
+        // old boards, kept readable rather than broken.
         const loc = att.location;
-        if (loc === 'github' || loc === 'firebase' || loc === 'local') {
+        if (loc) {
           const badge = document.createElement('span');
-          if (loc === 'github')      { badge.className = 'att-badge site';  badge.textContent = 'On site'; badge.title = att.githubPath || 'Committed to the site repo'; }
-          else if (loc === 'firebase'){ badge.className = 'att-badge temp';  badge.textContent = 'Temp';    badge.title = 'Staged to Firebase only — save locally to keep it'; }
-          else                        { badge.className = 'att-badge local'; badge.textContent = 'Local';   badge.title = 'Embedded in this board only — save locally to keep it'; }
-          main.appendChild(badge);
+          if (loc === 'drive')        { badge.className = 'att-badge site';  badge.textContent = 'Archive'; badge.title = 'In the Mudlark Media Archive on Drive'; }
+          else if (loc === 'github')  { badge.className = 'att-badge site';  badge.textContent = 'On site'; badge.title = att.githubPath || 'Committed to the site repo'; }
+          else if (loc === 'firebase'){ badge.className = 'att-badge temp';  badge.textContent = 'Legacy';  badge.title = 'Uploaded before the Archive existed'; }
+          else if (loc === 'local')   { badge.className = 'att-badge local'; badge.textContent = 'Local';   badge.title = 'Embedded in this board only — save locally to keep it'; }
+          if (badge.className) main.appendChild(badge);
         }
 
         const size = document.createElement('span');
@@ -3476,13 +3615,12 @@
         rm.textContent = '×';
         rm.title = 'Remove';
         rm.addEventListener('click', () => {
-          const wasGithub = att.location === 'github';
+          // Detaches from the board only. The file itself stays in the Archive —
+          // removing it here is not a delete.
           target.attachments.splice(i, 1);
           renderAttachmentList(list, target);
           scheduleRender();
           scheduleUnifiedSave();
-          // Keep the GitHub folder index accurate (the blob stays in history).
-          if (wasGithub && gitHubToken && isMudlarkMember) updateBoardManifest(getBoardId());
         });
         main.appendChild(rm);
         item.appendChild(main);
@@ -3506,10 +3644,11 @@
       return `${(bytes/1024/1024).toFixed(1)}MB`;
     }
     // Normalise an attachment for persistence. CRITICAL: Firebase .set() rejects
-    // any object containing `undefined`, and a GitHub-hosted attachment has no
-    // `storagePath` (and vice-versa), so the raw object would throw and the whole
-    // board save would silently fail — which is why committed files vanished on
-    // refresh. Defaulting every field to a defined value fixes that.
+    // any object containing `undefined`, so one missing field would throw and the
+    // whole board save would silently fail — which is why uploaded files used to
+    // vanish on refresh. Defaulting every field to a defined value fixes that.
+    // The legacy fields (storagePath/storedName/githubPath) are kept so old
+    // boards round-trip unchanged; nothing writes them any more.
     function cleanAttachment(a) {
       return {
         name: a.name || '', type: a.type || '', size: a.size || 0,
@@ -3517,7 +3656,8 @@
         storedName: a.storedName || '', title: a.title || '',
         description: a.description || '', date: a.date || '',
         uploader: a.uploader || '', location: a.location || '',
-        url: a.url || '', githubPath: a.githubPath || ''
+        url: a.url || '', githubPath: a.githubPath || '',
+        fileId: a.fileId || ''
       };
     }
     // Re-render the attachment list against the CURRENTLY-LIVE sidebar element.
@@ -3585,7 +3725,9 @@
       if (!p) return;
       selectElement('pin', id);
       const html = `
-        <h3>Pin</h3>
+        <h3>Node</h3>
+        ${shapeField('pin')}
+        ${field({ label: 'Label', type: 'text', id: 'f-title', value: p.title || '' })}
         <div class="field-row">
           ${field({ label: 'Size', type: 'number', id: 'f-size', value: p.sizeBase, min: 1, step: 1 })}
           ${field({ label: 'Border Width', type: 'number', id: 'f-bdw', value: p.borderWidth, min: 0, step: 0.5 })}
@@ -3609,6 +3751,9 @@
       `;
       openSidebar(html);
       const live = () => {
+        // The label is carried but not drawn on a pin — it comes back when the
+        // element is switched to a card, and it names the pin in the metadata.
+        p.title          = document.getElementById('f-title').value;
         p.sizeBase       = parseFloat(document.getElementById('f-size').value) || DEFAULT_PIN.sizeBase;
         p.glowDistance   = parseFloat(document.getElementById('f-gdist').value);
         p.glowBrightness = parseFloat(document.getElementById('f-gbri').value);
@@ -3620,11 +3765,12 @@
         restylePin(p);
         scheduleRender();
       };
-      ['f-size','f-gdist','f-gbri','f-fill','f-fillA','f-bd','f-bdw','f-meta'].forEach(fid => {
+      ['f-title','f-size','f-gdist','f-gbri','f-fill','f-fillA','f-bd','f-bdw','f-meta'].forEach(fid => {
         document.getElementById(fid).addEventListener('input', live);
       });
       setupDropZone(p);
       wireVisToggle(p);
+      wireShapeToggle('pin', id);
       document.getElementById('f-del').addEventListener('click', () => {
         deletePin(id);
         clearSelection();
@@ -3649,6 +3795,7 @@
       selectElement('node', id);
       const html = `
         <h3>Node</h3>
+        ${shapeField('node')}
         ${field({ label: 'Label', type: 'text', id: 'f-title', value: n.title })}
         ${field({ label: 'Metadata', type: 'textarea', id: 'f-meta', value: n.metadata, rows: 5 })}
         <div class="field-row">
@@ -3696,6 +3843,7 @@
       });
       setupDropZone(n);
       wireVisToggle(n);
+      wireShapeToggle('node', id);
       document.getElementById('f-del').addEventListener('click', () => {
         deleteNode(id);
         clearSelection();
@@ -3777,22 +3925,70 @@
       scheduleUnifiedSave();
     });
 
-    document.getElementById('btn-add-pin').addEventListener('click', () => {
-      const pin = { id: newId(), lat: view.lat, lng: view.lng, ...DEFAULT_PIN, attachments: [] };
-      pins.push(pin);
-      createPinEl(pin);
-      placePin(pin, view.zoom);
-      openPinEditor(pin.id);
-      scheduleUnifiedSave();
+    // + Node opens the format-card picker; the chosen card seeds the new node's
+    // title and metadata so it lands with its fields already labelled.
+    document.getElementById('btn-add-node').addEventListener('click', (e) => {
+      e.stopPropagation();
+      openTemplatePicker(document.getElementById('btn-add-node'), (tpl) => {
+        addNodeFromTemplate(tpl);
+      });
     });
-    document.getElementById('btn-add-node').addEventListener('click', () => {
-      const node = { id: newId(), lat: view.lat, lng: view.lng, ...DEFAULT_NODE, attachments: [] };
+
+    function addNodeFromTemplate(tpl, opts) {
+      opts = opts || {};
+      const node = {
+        id: newId(),
+        lat: opts.lat != null ? opts.lat : view.lat,
+        lng: opts.lng != null ? opts.lng : view.lng,
+        ...DEFAULT_NODE,
+        attachments: opts.attachments || []
+      };
+      if (tpl && tpl.name !== 'Blank') {
+        node.title = opts.title || tpl.name;
+        node.metadata = opts.metadata != null ? opts.metadata : templateSeed(tpl, opts.values);
+      } else {
+        if (opts.title) node.title = opts.title;
+        if (opts.metadata) node.metadata = opts.metadata;
+      }
       nodes.push(node);
       createNodeEl(node);
       placeNode(node, view.zoom);
-      openNodeEditor(node.id);
+      if (opts.openEditor !== false) openNodeEditor(node.id);
       scheduleUnifiedSave();
-    });
+      return node;
+    }
+
+    // Small popover anchored under a button. One at a time; click-away closes.
+    function openTemplatePicker(anchor, onPick) {
+      const existing = document.getElementById('tpl-picker');
+      if (existing) { existing.remove(); return; }
+      const pop = document.createElement('div');
+      pop.id = 'tpl-picker';
+      pop.className = 'tpl-picker';
+      NODE_TEMPLATES.forEach(tpl => {
+        const b = document.createElement('button');
+        b.className = 'tpl-opt';
+        b.innerHTML = '<span class="tpl-name">' + tpl.name + '</span>' +
+          (tpl.fields.length ? '<span class="tpl-fields">' + tpl.fields.join(' · ') + '</span>' : '');
+        b.addEventListener('click', (ev) => { ev.stopPropagation(); close(); onPick(tpl); });
+        pop.appendChild(b);
+      });
+      document.body.appendChild(pop);
+      const r = anchor.getBoundingClientRect();
+      pop.style.left = r.left + 'px';
+      pop.style.top = (r.bottom + 6) + 'px';
+      const close = () => {
+        pop.remove();
+        document.removeEventListener('mousedown', away);
+        document.removeEventListener('keydown', onKey);
+      };
+      const away = (ev) => { if (!pop.contains(ev.target)) close(); };
+      const onKey = (ev) => { if (ev.key === 'Escape') close(); };
+      setTimeout(() => {
+        document.addEventListener('mousedown', away);
+        document.addEventListener('keydown', onKey);
+      }, 0);
+    }
 
     // ── ZIP Export/Import ──────────────────────────────────────────────
     document.getElementById('btn-save').addEventListener('click', async () => {
@@ -3810,18 +4006,6 @@
         a.download = `${boardName}-board.zip`;
         a.click();
         URL.revokeObjectURL(url);
-
-        /* GitHub commit-on-save DEFERRED — see disabled pushToGithub() below.
-        if (typeof gitHubToken !== 'undefined' && gitHubToken) {
-          const meta = getGithubRepoMeta();
-          if (meta) {
-            pushToGithub(gitHubToken, meta.owner, meta.repo, 'board_state.json', JSON.stringify(state, null, 2))
-              .then(ok => {
-                if (ok) console.log("Committed state back to GitHub Pages!");
-              });
-          }
-        }
-        */
       } catch (e) {
         uiAlert('Failed to export: ' + e.message);
       }
@@ -4027,6 +4211,12 @@
         glowDistance: p.glowDistance, glowBrightness: p.glowBrightness,
         metadata: p.metadata,
         visibility: p.visibility || 'both',
+        // carried so a copied pin keeps its card side (see serializeState)
+        title: p.title || '', wBase: p.wBase || DEFAULT_NODE.wBase,
+        bgColor: p.bgColor || DEFAULT_NODE.bgColor,
+        bgAlpha: p.bgAlpha != null ? p.bgAlpha : DEFAULT_NODE.bgAlpha,
+        textColor: p.textColor || DEFAULT_NODE.textColor,
+        indicatorColor: p.indicatorColor || DEFAULT_NODE.indicatorColor,
         attachments: (p.attachments || []).filter(a => !a.uploading).map(cleanAttachment)
       };
     }
@@ -4038,6 +4228,10 @@
         glowDistance: n.glowDistance, glowBrightness: n.glowBrightness,
         flipped: n.flipped,
         visibility: n.visibility || 'both',
+        // carried so a copied card keeps its pin side (see serializeState)
+        sizeBase: n.sizeBase || DEFAULT_PIN.sizeBase,
+        fillColor: n.fillColor || DEFAULT_PIN.fillColor,
+        fillAlpha: n.fillAlpha != null ? n.fillAlpha : DEFAULT_PIN.fillAlpha,
         attachments: (n.attachments || []).filter(a => !a.uploading).map(cleanAttachment)
       };
     }
@@ -4111,9 +4305,7 @@
       } else {
         // Empty board area.
         items.push({
-          label: clipboard
-            ? (clipboard.kind === 'pin' ? 'Paste Pin' : 'Paste Node')
-            : 'Paste',
+          label: 'Paste',
           disabled: !clipboard,
           action: pasteClipboard
         });
@@ -4177,12 +4369,22 @@
       return {
         title: titleInput.value,
         view: { ...view },
+        // Both shapes persist BOTH sets of style fields. An element can be
+        // switched card ⇆ pin at any time, and carrying the dormant shape's
+        // settings is what makes the round trip lossless — flip a card to a pin
+        // and back and it still has its label, width and colours.
         pins: pins.map(p => ({
           id: p.id, lat: p.lat, lng: p.lng,
           sizeBase: p.sizeBase, fillColor: p.fillColor, fillAlpha: p.fillAlpha,
           borderColor: p.borderColor, borderWidth: p.borderWidth,
           glowDistance: p.glowDistance, glowBrightness: p.glowBrightness,
-          metadata: p.metadata, visibility: p.visibility || 'both', attachments: (p.attachments || []).filter(a => !a.uploading).map(cleanAttachment)
+          metadata: p.metadata, visibility: p.visibility || 'both',
+          title: p.title || '', wBase: p.wBase || DEFAULT_NODE.wBase,
+          bgColor: p.bgColor || DEFAULT_NODE.bgColor, bgAlpha: p.bgAlpha != null ? p.bgAlpha : DEFAULT_NODE.bgAlpha,
+          textColor: p.textColor || DEFAULT_NODE.textColor,
+          indicatorColor: p.indicatorColor || DEFAULT_NODE.indicatorColor,
+          flipped: !!p.flipped,
+          attachments: (p.attachments || []).filter(a => !a.uploading).map(cleanAttachment)
         })),
         nodes: nodes.map(n => ({
           id: n.id, lat: n.lat, lng: n.lng,
@@ -4190,7 +4392,11 @@
           bgColor: n.bgColor, bgAlpha: n.bgAlpha, textColor: n.textColor,
           indicatorColor: n.indicatorColor, borderColor: n.borderColor, borderWidth: n.borderWidth,
           glowDistance: n.glowDistance, glowBrightness: n.glowBrightness,
-          flipped: n.flipped, visibility: n.visibility || 'both', attachments: (n.attachments || []).filter(a => !a.uploading).map(cleanAttachment)
+          flipped: n.flipped, visibility: n.visibility || 'both',
+          sizeBase: n.sizeBase || DEFAULT_PIN.sizeBase,
+          fillColor: n.fillColor || DEFAULT_PIN.fillColor,
+          fillAlpha: n.fillAlpha != null ? n.fillAlpha : DEFAULT_PIN.fillAlpha,
+          attachments: (n.attachments || []).filter(a => !a.uploading).map(cleanAttachment)
         })),
         lines: lines.map(l => ({
           id: l.id, fromId: l.fromId, fromDock: l.fromDock,
@@ -4337,43 +4543,13 @@
       measurementId: "G-WH5HDT7PTD"
     };
 
-    // ── GitHub commit config (fork-time, like the Firebase keys above) ──────
-    // Committing data files to the repo is gated on membership of this org.
-    // CONFIRM these values for your org/repo before commits will work.
-    const GITHUB_ORG = "Mudlark-Media-Network";   // GitHub org slug (case-sensitive in URLs)
-    const GITHUB_REPO = "Mudlark-Media-Network/mudlarkmedia.github.io"; // owner/name of the site repo
-    const GITHUB_BRANCH = "main";                  // branch the live site is served from
-    // Uploaded files live under this folder, nested per board:
-    //   {GITHUB_UPLOADS_BASE}/{boardId}/{file}   plus one _manifest.json index per board.
-    // Served live at https://www.mudlarkmedia.net/<this path> (note the literal space).
-    const GITHUB_UPLOADS_BASE = "website/Database/Mindmap Uploads";
-
     let firebaseInitialized = false;
     let database = null;
-    let auth = null;
-    let storage = null;
-    
+
     let myUserId = 'user_' + Math.random().toString(36).substr(2, 9);
     let myName = localStorage.getItem('collab_username') || '';
     let myColor = localStorage.getItem('collab_usercolor') || '';
-    let myProvider = null;   // 'github.com' | 'google.com' | 'password' | null (set on sign-in)
-
-    // Small inline SVG icon for a given auth provider, or '' if unknown/none.
-    function providerIconSVG(provider) {
-      if (provider === 'github.com') {
-        return '<svg viewBox="0 0 24 24"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>';
-      }
-      if (provider === 'google.com') {
-        return '<svg viewBox="0 0 24 24"><path d="M12.24 10.285V14.4h6.887c-.648 2.41-2.519 4.114-5.136 4.114A5.94 5.94 0 0 1 8 12.576a5.94 5.94 0 0 1 5.99-5.943c1.55 0 2.97.59 4.065 1.556l3.226-3.226C19.31 3.116 16.84 2 13.99 2 8.163 2 3.424 6.74 3.424 12.576S8.163 23.15 13.99 23.15c5.762 0 10.28-4.053 10.28-9.89 0-.649-.078-1.285-.216-1.902l-11.814-.073z"/></svg>';
-      }
-      return '';
-    }
     let myPresenceRef = null;
-    // GitHub OAuth access token — IN MEMORY ONLY (never localStorage). Captured
-    // at sign-in; lost on refresh by design, re-acquired by re-auth when committing.
-    let gitHubToken = null;
-    let githubUsername = null;
-    let isMudlarkMember = false;  // true only after a verified active org membership
 
     const RANDOM_NAMES = [
       "Star Voyager", "Deep Diver", "Sky Weaver", "Pixel Wizard", "Code Ranger",
@@ -4397,14 +4573,6 @@
       console.warn("Collab:", msg, err || '');
     }
 
-    // Initialize UI inputs
-    document.addEventListener('DOMContentLoaded', () => {
-      const nameInput = document.getElementById('collab-my-name');
-      const colorInput = document.getElementById('collab-my-color');
-      if (nameInput) nameInput.value = myName;
-      if (colorInput) colorInput.value = myColor;
-    });
-
     function initFirebase() {
       if (!FIREBASE_CONFIG.apiKey || FIREBASE_CONFIG.apiKey.startsWith("YOUR_")) {
         console.warn("Firebase is unconfigured. Running in offline fallback mode.");
@@ -4415,19 +4583,12 @@
       try {
         firebase.initializeApp(FIREBASE_CONFIG);
         database = firebase.database();
-        auth = firebase.auth();
-        // Keep the signed-in identity across refreshes (default is LOCAL, but be
-        // explicit). NOTE: the GitHub OAuth *token* is still in-memory only by
-        // design and must be re-acquired after a refresh to commit new files —
-        // already-committed files persist via RTDB and need no token to display.
-        auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL)
-          .catch(e => console.warn('Auth persistence:', e && e.message));
-        storage = firebase.storage();
         firebaseInitialized = true;
-        
-        setupAuthSystem();
+
+        setupIdentityInputs();
         setupPresenceSystem();
         setupBoardSyncSystem();
+        setupInboxSystem();
       } catch (e) {
         console.error("Firebase failed to initialize:", e);
         setCollabStatus('offline', '⚠️ Collaboration Offline');
@@ -4510,7 +4671,6 @@
         id: myUserId,
         name: myName,
         color: myColor,
-        provider: myProvider || null,
         lastActive: firebase.database.ServerValue.TIMESTAMP
       }).catch(err => {
         console.error("Presence update failed:", err);
@@ -4584,16 +4744,6 @@
 
         item.appendChild(badge);
         item.appendChild(name);
-
-        // Provider icon (GitHub/Google) to the right of the name, if signed in.
-        const icon = providerIconSVG(user.provider);
-        if (icon) {
-          const ip = document.createElement('span');
-          ip.className = 'collab-user-provider';
-          ip.title = user.provider === 'github.com' ? 'Signed in with GitHub' : 'Signed in with Google';
-          ip.innerHTML = icon;
-          item.appendChild(ip);
-        }
 
         listEl.appendChild(item);
       }
@@ -4821,20 +4971,94 @@
 
     // scheduleFirebaseSave is now handled inside scheduleUnifiedSave
 
-    /* GitHub push DEFERRED. Re-enable only with per-account authorization and a
-       dedicated save/naming convention (separate from current Save/localStorage/Firebase).
-    function getGithubRepoMeta() {
-      const host = window.location.hostname;
-      const path = window.location.pathname;
-      if (host.endsWith('.github.io')) {
-        const owner = host.split('.')[0];
-        const segments = path.split('/').filter(Boolean);
-        const repo = segments[0] || '';
-        return { owner, repo };
-      }
-      return null;
+    // ══════════════════════════════════════════════════════════════════════
+    // THE INBOX — documents sent here from the Archive / Workspace Hub.
+    //
+    // The Mind Map owns projects/<id>/graph/state and rewrites it wholesale on
+    // every save, so no other app may write that node. Instead the spine pushes
+    // to projects/<id>/graph/inbox, a one-way queue this reads. Entries land in
+    // the tray, NOT on the board; placing one creates the node here and removes
+    // the entry, which clears the card for every collaborator at once.
+    // ══════════════════════════════════════════════════════════════════════
+    let inboxRef = null;
+    const trayItems = new Map();   // pushId -> entry
+
+    function setupInboxSystem() {
+      inboxRef = database.ref(`projects/${getBoardId()}/graph/inbox`);
+      inboxRef.on('child_added', (snap) => {
+        trayItems.set(snap.key, snap.val() || {});
+        renderTray();
+      }, (err) => logCollabError('Could not read the inbox.', err));
+      inboxRef.on('child_removed', (snap) => {
+        trayItems.delete(snap.key);
+        renderTray();
+      });
+      wireTrayDrop();
     }
-    */
+
+    function renderTray() {
+      const tray = document.getElementById('node-tray');
+      const cards = document.getElementById('tray-cards');
+      const count = document.getElementById('tray-count');
+      if (!tray || !cards) return;
+      cards.innerHTML = '';
+      count.textContent = trayItems.size;
+      tray.classList.toggle('open', trayItems.size > 0);
+
+      trayItems.forEach((entry, key) => {
+        const card = document.createElement('div');
+        card.className = 'tray-card';
+        card.draggable = true;
+        card.title = 'Drag onto the board to place it';
+
+        const t = document.createElement('div');
+        t.className = 'tc-title';
+        t.textContent = entry.title || 'Untitled';
+        const s = document.createElement('div');
+        s.className = 'tc-sub';
+        s.textContent = entry.source || 'archive';
+        card.appendChild(t); card.appendChild(s);
+
+        card.addEventListener('dragstart', (e) => {
+          e.dataTransfer.setData('application/x-mudlark-inbox', key);
+          e.dataTransfer.effectAllowed = 'move';
+        });
+        cards.appendChild(card);
+      });
+    }
+
+    // Drop a tray card on the canvas → node at the drop point.
+    function wireTrayDrop() {
+      mapEl.addEventListener('dragover', (e) => {
+        if (!e.dataTransfer || !Array.from(e.dataTransfer.types).includes('application/x-mudlark-inbox')) return;
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'move';
+      });
+      mapEl.addEventListener('drop', (e) => {
+        if (!e.dataTransfer) return;
+        const key = e.dataTransfer.getData('application/x-mudlark-inbox');
+        if (!key) return;                       // a file drop — not ours
+        e.preventDefault();
+        placeInboxEntry(key, e.clientX, e.clientY);
+      });
+    }
+
+    function placeInboxEntry(key, clientX, clientY) {
+      const entry = trayItems.get(key);
+      if (!entry) return;
+      const { lat, lng } = clientToLatLng(clientX, clientY);
+      addNodeFromTemplate(findTemplate(entry.template || 'Document'), {
+        lat, lng,
+        title: entry.title,
+        metadata: entry.metadata,
+        attachments: entry.attachment ? [cleanAttachment(entry.attachment)] : [],
+        openEditor: false
+      });
+      // Clearing the queue entry is what removes the card for everyone.
+      if (inboxRef) inboxRef.child(key).remove().catch(e => console.warn('Inbox clear failed:', e && e.message));
+      trayItems.delete(key);
+      renderTray();
+    }
 
     async function fetchRepoState() {
       try {
@@ -4852,268 +5076,10 @@
       }
     }
 
-    /* GitHub push DEFERRED — disabled until the proper auth/naming design lands.
-    async function pushToGithub(token, owner, repo, path, contentText) {
-      const getUrl = `https://api.github.com/repos/${owner}/${repo}/contents/${path}`;
-      let sha = null;
-      try {
-        const res = await fetch(getUrl, {
-          headers: { 'Authorization': `token ${token}` }
-        });
-        if (res.ok) {
-          const data = await res.json();
-          sha = data.sha;
-        }
-      } catch (_) {}
-
-      const putUrl = `https://api.github.com/repos/${owner}/${repo}/contents/${path}`;
-      const body = {
-        message: "Update board state via Mind Map",
-        content: btoa(unescape(encodeURIComponent(contentText))),
-        sha: sha
-      };
-
-      try {
-        const res = await fetch(putUrl, {
-          method: 'PUT',
-          headers: {
-            'Authorization': `token ${token}`,
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify(body)
-        });
-        if (res.ok) {
-          alert('State successfully committed to GitHub Pages!');
-          return true;
-        }
-      } catch (e) {
-        console.error("Error pushing to GitHub:", e);
-      }
-      return false;
-    }
-    */
-
-    // ── GitHub sign-in result handling ─────────────────────────────────────
-    // signInWithPopup already signs in an existing GitHub user (no separate
-    // sign-up). The only failure that looks like "account already there" is
-    // account-exists-with-different-credential: the email was first registered
-    // via another provider (e.g. Google). We resolve it by signing into that
-    // provider and LINKING GitHub onto it, so the user lands as the same user.
-    function captureGithubResult(result) {
-      // SECURITY: keep the OAuth token in memory only — never localStorage
-      // (a repo-scoped token in localStorage is XSS-exfiltratable). Firebase
-      // does not persist it, so after a refresh the user re-auths to commit.
-      const cred = result && result.credential;
-      // Only capture GitHub tokens — getRedirectResult also fires for Google
-      // sign-ins, whose accessToken must NOT be mistaken for a GitHub token.
-      const isGithub = cred && (cred.providerId === 'github.com' || cred.signInMethod === 'github.com');
-      if (!isGithub) return;
-      if (cred.accessToken) gitHubToken = cred.accessToken;
-      const username = result && result.additionalUserInfo
-        && result.additionalUserInfo.username;
-      refreshMudlarkMembership(username).then(updateAuthUI);
-      updateAuthUI();
-    }
-
-    async function handleGithubAuthError(err) {
-      // Benign: user closed/cancelled the popup themselves — say nothing.
-      if (err.code === 'auth/popup-closed-by-user' || err.code === 'auth/cancelled-popup-request') return;
-      if (err.code === 'auth/operation-not-supported-in-this-environment' || (err.message && err.message.includes('location.protocol'))) {
-        uiAlert("You are launching this locally. No live collaboration features are available, be sure to save often!");
-        return;
-      }
-      if (err.code !== 'auth/account-exists-with-different-credential') {
-        uiAlert("GitHub sign-in failed: " + (err.message || err.code));
-        return;
-      }
-      const pendingCred = err.credential;
-
-      // GitHub is the only sign-in method now, so this only happens if the
-      // email collides with a pre-existing account from the old multi-provider
-      // days. We still hold a valid GitHub OAuth token in the pending
-      // credential — capture it so commits work this session, and (if a stale
-      // Firebase user is around) link GitHub onto it without a second popup.
-      if (pendingCred && pendingCred.accessToken) {
-        gitHubToken = pendingCred.accessToken;
-        await refreshMudlarkMembership(null);
-        updateAuthUI();
-      }
-      if (auth.currentUser && pendingCred) {
-        try {
-          await auth.currentUser.linkWithCredential(pendingCred);
-          await refreshMudlarkMembership(githubUsername);
-          updateAuthUI();
-        } catch (e) {
-          console.warn('GitHub link skipped:', e && e.message);
-        }
-      }
-    }
-
-    // ── Mudlark Media org-membership gate ──────────────────────────────────
-    // Local save is free for everyone. Committing data files to the repo
-    // requires being an ACTIVE member of the Mudlark Media GitHub org — org
-    // membership is what carries the TOS the committer must have agreed to.
-    async function refreshMudlarkMembership(username) {
-      githubUsername = username || githubUsername;
-      isMudlarkMember = false;
-      if (!gitHubToken) { updateCommitAvailabilityUI(); return false; }
-      const headers = { Authorization: `Bearer ${gitHubToken}`, Accept: 'application/vnd.github+json' };
-      if (!githubUsername) {
-        try {
-          const me = await fetch('https://api.github.com/user', { headers });
-          if (me.ok) githubUsername = (await me.json()).login;
-        } catch (_) {}
-      }
-
-      // (a) Org membership — the intended TOS gate. 'active' = full member.
-      //     Requires the read:org scope. May 404 if GITHUB_ORG is actually a
-      //     personal account or the token lacks read:org — that's why (b) exists.
-      try {
-        const res = await fetch(`https://api.github.com/user/memberships/orgs/${GITHUB_ORG}`, { headers });
-        if (res.ok) {
-          const data = await res.json();
-          if (data.state === 'active') isMudlarkMember = true;
-          console.log('[Mindmap] org membership:', data.state, '/', data.role);
-        } else {
-          console.warn('[Mindmap] org membership check failed:', res.status, await res.text());
-        }
-      } catch (e) { console.warn('[Mindmap] org membership error:', e); }
-
-      // (b) Fallback: anyone with push/admin access to the repo is authorized to
-      //     commit (repo owners, org members, direct collaborators). This is the
-      //     accurate "can they write to the repo" test and covers the owner even
-      //     when the org endpoint can't confirm membership.
-      if (!isMudlarkMember) {
-        try {
-          const res = await fetch(`https://api.github.com/repos/${GITHUB_REPO}`, { headers });
-          if (res.ok) {
-            const data = await res.json();
-            const p = data.permissions || {};
-            if (p.push || p.admin || p.maintain) isMudlarkMember = true;
-            console.log('[Mindmap] repo permissions:', JSON.stringify(p));
-          } else {
-            console.warn('[Mindmap] repo permission check failed:', res.status, await res.text());
-          }
-        } catch (e) { console.warn('[Mindmap] repo permission error:', e); }
-      }
-
-      console.log('[Mindmap] authorized to commit:', isMudlarkMember, '(user:', githubUsername + ')');
-      updateCommitAvailabilityUI();
-      return isMudlarkMember;
-    }
-
-    function updateCommitAvailabilityUI() {
-      const btn = document.getElementById('btn-commit-repo');
-      if (btn) btn.style.display = isMudlarkMember ? 'inline-flex' : 'none';
-    }
-
-    // Call before any repo-commit action. Returns true only if allowed; otherwise
-    // it tells a signed-in non-member how to join the org (which carries the TOS).
-    async function requireMudlarkMembership() {
-      if (!gitHubToken) {
-        uiAlert("Sign in (or re-authorize) with GitHub to commit to the Mudlark Media repo.\n\nThe GitHub token is kept in memory only and is cleared on refresh, so you may need to click the GitHub button again.\n\n(Local save with the Save button is always available without signing in.)");
-        return false;
-      }
-      const member = await refreshMudlarkMembership(githubUsername);
-      if (!member) {
-        const join = await uiConfirm(
-          "Committing files to the Mudlark Media repo requires an authorized member of Mudlark Media Network GitHub organization. You can always save locally without joining. Open the Github page."
-        );
-        if (join) window.open(`https://github.com/orgs/${GITHUB_ORG}/people`, '_blank', 'noopener');
-        return false;
-      }
-      return true;
-    }
-
-    // ── GitHub Contents API: commit files + per-board manifest ─────────────
-    // Files:    {GITHUB_UPLOADS_BASE}/{boardId}/{storedName}
-    // Manifest: {GITHUB_UPLOADS_BASE}/{boardId}/_manifest.json  (indexes ALL the
-    // board's files' metadata — the self-describing folder index the user asked
-    // for). RTDB still holds the live attachment metadata; the manifest mirrors it.
-    function githubApiHeaders() {
-      return {
-        Authorization: `Bearer ${gitHubToken}`,
-        Accept: 'application/vnd.github+json',
-        'Content-Type': 'application/json'
-      };
-    }
-    // Encode each path segment but keep the slashes (spaces -> %20, etc.).
-    function ghEncodePath(path) {
-      return path.split('/').map(encodeURIComponent).join('/');
-    }
-    // base64-encode a File/Blob's bytes (without the data: prefix) for the API.
-    function fileToBase64(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onerror = () => reject(reader.error || new Error('read failed'));
-        reader.onload = () => {
-          const res = reader.result || '';
-          const comma = res.indexOf(',');
-          resolve(comma >= 0 ? res.slice(comma + 1) : res);
-        };
-        reader.readAsDataURL(file);
-      });
-    }
-    // Current sha of a path (needed to UPDATE an existing file), or null if new.
-    async function githubGetSha(path) {
-      const url = `https://api.github.com/repos/${GITHUB_REPO}/contents/${ghEncodePath(path)}?ref=${encodeURIComponent(GITHUB_BRANCH)}`;
-      try {
-        const res = await fetch(url, { headers: githubApiHeaders() });
-        if (res.ok) return (await res.json()).sha || null;
-      } catch (_) {}
-      return null;
-    }
-    // PUT base64 content to a path (create or update). Returns committed metadata.
-    async function githubPutFile(path, base64Content, message) {
-      const sha = await githubGetSha(path);
-      const body = { message: message || `Mind Map: ${path}`, content: base64Content, branch: GITHUB_BRANCH };
-      if (sha) body.sha = sha;
-      const res = await fetch(
-        `https://api.github.com/repos/${GITHUB_REPO}/contents/${ghEncodePath(path)}`,
-        { method: 'PUT', headers: githubApiHeaders(), body: JSON.stringify(body) }
-      );
-      if (!res.ok) throw new Error(`GitHub commit failed (${res.status}): ${await res.text()}`);
-      return res.json();
-    }
-    // Commit one uploaded file to the board folder. Resolves to its public URL.
-    async function commitFileToGithub(boardId, file, storedName) {
-      const base64 = await fileToBase64(file);
-      const path = `${GITHUB_UPLOADS_BASE}/${boardId}/${storedName}`;
-      const result = await githubPutFile(path, base64, `Add ${storedName} to board ${boardId}`);
-      const downloadUrl = (result.content && result.content.download_url) || '';
-      return { path, downloadUrl };
-    }
-    // Rewrite the board's _manifest.json from every GitHub-hosted attachment
-    // currently on the board. Best-effort: a manifest failure never blocks a file.
-    async function updateBoardManifest(boardId) {
-      if (!gitHubToken) return;
-      const entries = [];
-      const collect = (owner, ownerKind) => {
-        (owner.attachments || []).forEach(a => {
-          if (a.location === 'github' && a.githubPath) {
-            entries.push({
-              filename: a.name, storedName: a.storedName || a.name, path: a.githubPath,
-              type: a.type || '', size: a.size || 0, title: a.title || '',
-              description: a.description || '', date: a.date || '', uploader: a.uploader || '',
-              url: a.url || '', attachedTo: { kind: ownerKind, id: owner.id }
-            });
-          }
-        });
-      };
-      pins.forEach(p => collect(p, 'pin'));
-      nodes.forEach(n => collect(n, 'node'));
-      const manifest = {
-        board: boardId, generatedAt: new Date().toISOString(),
-        generatedBy: githubUsername || myName || 'unknown',
-        fileCount: entries.length, files: entries
-      };
-      const base64 = btoa(unescape(encodeURIComponent(JSON.stringify(manifest, null, 2))));
-      try {
-        await githubPutFile(`${GITHUB_UPLOADS_BASE}/${boardId}/_manifest.json`, base64, `Update manifest for board ${boardId}`);
-      } catch (e) {
-        console.error('Manifest update failed:', e);
-      }
-    }
+    // The GitHub sign-in, org-membership gate, and Contents-API commit path
+    // were removed 2026-07-23. Files no longer land in the site repo; every
+    // upload goes to Drive through the gateway (see driveUpload above), and
+    // there are no accounts on this site at all.
 
     // ── Per-file metadata popup ────────────────────────────────────────────
     // Collects a user-defined title + description before upload; auto-captures
@@ -5166,115 +5132,27 @@
       });
     }
 
-    // Single source of truth for the collab widget's auth UI. Called from the
-    // Firebase auth-state listener AND from every GitHub token-capture path so
-    // the panel reflects ACTUAL authorization, not just the Firebase session.
-    function updateAuthUI() {
-      const authSec = document.getElementById('collab-auth-section');
-      const profSec = document.getElementById('collab-profile-section');
-      const profName = document.getElementById('collab-profile-name');
-      const fbUser = (typeof auth !== 'undefined' && auth) ? auth.currentUser : null;
-
-      // Authorized = a Firebase session OR a captured GitHub token.
-      const signedIn = !!fbUser || !!gitHubToken;
-
-      // Provider for the icon/label: prefer the live Firebase provider, else
-      // fall back to GitHub when we only hold a token.
-      let provider = null;
-      if (fbUser && fbUser.providerData && fbUser.providerData[0]) {
-        provider = fbUser.providerData[0].providerId;
-      } else if (gitHubToken) {
-        provider = 'github.com';
-      }
-      myProvider = provider;
-
-      console.log('[Mindmap] updateAuthUI →',
-        { firebaseUser: !!fbUser, gitHubToken: !!gitHubToken, provider, signedIn });
-
-      if (signedIn) {
-        if (authSec) authSec.style.display = 'none';
-        if (profSec) profSec.style.display = 'flex';
-
-        const base = (fbUser && (fbUser.displayName || fbUser.email)) || githubUsername || 'Signed In';
-        let disp = base;
-        if (provider === 'github.com') disp = '🐱 ' + base;
-        else if (provider === 'google.com') disp = '🌐 ' + base;
-        else disp = '✉️ ' + base;
-        if (profName) profName.textContent = disp;
-
-        // Adopt the provider's name as our collab name unless the user picked one.
-        if (!localStorage.getItem('collab_username_custom')) {
-          const adopt = (fbUser && fbUser.displayName) || githubUsername;
-          if (adopt && adopt !== myName) {
-            myName = adopt;
-            localStorage.setItem('collab_username', myName);
-          }
-        }
-      } else {
-        if (authSec) authSec.style.display = 'block';
-        if (profSec) profSec.style.display = 'none';
-      }
-      // Publish provider/name so peers see our icon + current name.
-      updatePresenceInDB();
-    }
-
-    function setupAuthSystem() {
-      const emailToggleBtn = document.getElementById('btn-auth-email-toggle');
-      const emailForm = document.getElementById('collab-email-form');
-      if (emailToggleBtn && emailForm) {
-        emailToggleBtn.addEventListener('click', () => {
-          emailForm.classList.toggle('open');
+    // Identity, such as it is. No accounts anywhere on this site — the name is
+    // what peers see on your cursor and what stamps the files you upload. It is
+    // kept in localStorage and published through presence.
+    function setupIdentityInputs() {
+      const nameInput = document.getElementById('collab-my-name');
+      const colorInput = document.getElementById('collab-my-color');
+      if (nameInput) {
+        nameInput.value = myName;
+        nameInput.addEventListener('input', () => {
+          myName = nameInput.value.trim() || 'Mudlark';
+          localStorage.setItem('collab_username', myName);
+          localStorage.setItem('collab_username_custom', '1');
+          updatePresenceInDB();
         });
       }
-
-      // Complete any redirect-based sign-in (used when a popup was blocked, or
-      // for the account-link fallback). captureGithubResult self-guards so a
-      // returning Google redirect won't be mistaken for a GitHub token.
-      auth.getRedirectResult()
-        .then((result) => { if (result && result.user && result.credential) captureGithubResult(result); })
-        .catch((err) => { if (err && err.code) handleGithubAuthError(err); });
-
-      // Re-render the collab widget's auth state whenever the Firebase session
-      // OR the GitHub token changes. NOTE: "signed in" for this app means EITHER
-      // a Firebase session exists OR we hold a GitHub OAuth token — because the
-      // GitHub account-link path (account-exists-with-different-credential)
-      // authorizes commits via a captured token WITHOUT a Firebase user. Keying
-      // the UI only on auth.currentUser is why the panel never swapped.
-      auth.onAuthStateChanged(() => updateAuthUI());
-
-      const githubBtn = document.getElementById('btn-auth-github');
-      if (githubBtn) {
-        githubBtn.addEventListener('click', () => {
-          const provider = new firebase.auth.GithubAuthProvider();
-          // read:org  → check Mudlark Media org membership (the commit gate)
-          // public_repo → commit data files to the (public) Mudlark Media repo
-          // NOTE: full 'repo' scope is intentionally NOT requested; the repo is public.
-          provider.addScope('read:org');
-          provider.addScope('public_repo');
-          auth.signInWithPopup(provider)
-            .then(captureGithubResult)
-            .catch(err => {
-              // If the popup itself is blocked, retry via redirect (never blocked).
-              if (err && (err.code === 'auth/popup-blocked' || /unable to establish a connection|popup/i.test(err.message || ''))
-                       && err.code !== 'auth/account-exists-with-different-credential') {
-                auth.signInWithRedirect(provider).catch(e => uiAlert("GitHub sign-in failed: " + e.message));
-                return;
-              }
-              handleGithubAuthError(err);
-            });
-        });
-      }
-      const logoutBtn = document.getElementById('btn-auth-logout');
-      if (logoutBtn) {
-        logoutBtn.addEventListener('click', () => {
-          // Clear the GitHub token FIRST so updateAuthUI (triggered by signOut's
-          // auth-state change) sees us as fully signed out.
-          gitHubToken = null;
-          isMudlarkMember = false;
-          githubUsername = null;
-          myProvider = null;
-          auth.signOut().then(updateAuthUI).catch(updateAuthUI);
-          updateAuthUI();
+      if (colorInput) {
+        colorInput.value = myColor;
+        colorInput.addEventListener('input', () => {
+          myColor = colorInput.value;
+          localStorage.setItem('collab_usercolor', myColor);
+          updatePresenceInDB();
         });
       }
     }
