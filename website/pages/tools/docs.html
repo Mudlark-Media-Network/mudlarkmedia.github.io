@@ -9,15 +9,17 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 
 <!-- ARCHIVE node (Workspace Hub).
-     Storage split: the file BYTES go to Google Drive via the Drive API
-     (drive.file scope — the app only ever sees files it creates); the file
-     INDEX (name, Drive link, size, type, uploader) lives in Firebase RTDB at
-     projects/<id>/docs so the listing is shared live. Only the uploader signs
-     in with Google; viewers follow public share links, no account needed. -->
+     Public, no-login upload. A tiny Apps Script deployed on Leo's own Google
+     account ("Execute as: Me") mints a short-lived Drive access token bound to
+     HIS identity and hands it to any visitor on request. The browser then
+     uploads straight to Google Drive with that token (resumable — no size
+     ceiling, unlike routing bytes through the script itself, which Google
+     caps at 50MB). Nobody ever sees a Google login. The file INDEX (name,
+     Drive link, size, type, uploader) lives in Firebase RTDB at
+     projects/<id>/docs so the listing is shared live to every viewer. -->
 
   <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
   <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
-  <script src="https://accounts.google.com/gsi/client" async defer></script>
 
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -34,8 +36,6 @@
   .bar h1{font-size:14px;font-weight:600;}
   .home-link{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-mute);text-decoration:none;padding:6px 10px;border:1px solid var(--line);border-radius:3px;transition:color .15s,border-color .15s;}
   .home-link:hover{color:var(--ink);border-color:var(--gold-line);}
-  .signin{margin-left:auto;font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;color:var(--ink-mute);}
-  .signin b{color:var(--green);}
   .mudlark-embedded .bar{display:none;}
 
   .wrap{flex:1 1 auto;overflow:auto;padding:18px;max-width:900px;width:100%;margin:0 auto;}
@@ -75,7 +75,6 @@
   <div class="bar">
     <a class="home-link" href="/website/pages/tools.html">&#8592; Tools</a>
     <h1>Archive</h1>
-    <span class="signin" id="signin">Sign in on first upload</span>
   </div>
 
   <div class="wrap">
@@ -102,9 +101,10 @@
     storageBucket: "mudlark-media-live-collab.appspot.com",
     databaseURL: "https://mudlark-media-live-collab-default-rtdb.firebaseio.com"
   };
-  var DRIVE_CLIENT_ID = "842430875051-4pj71d001e5tefakhkt33kjl169711st.apps.googleusercontent.com";
-  var DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.file";
-  var ARCHIVE_FOLDER_NAME = "Mudlark Media Archive";
+  // The upload gateway: a Google Apps Script deployed on Leo's account,
+  // "Execute as: Me" — its whole job is minting a short-lived Drive token
+  // scoped to his identity so the browser can upload directly to Drive.
+  var GATEWAY_URL = "https://script.google.com/macros/s/AKfycbyWu-F5C3HNWdx5EC57FalKbJesEAFV_whCLdRzmHbtQTJbg88Dw7aNXlGewdENcJgC/exec";
 
   var params = new URLSearchParams(location.search);
   var embedded = params.get('embed') === '1';
@@ -122,78 +122,55 @@
       function (err) { showNote('Index read failed: ' + err.message + ' (works on the live site).'); });
   } catch (e) { showNote('Firebase unavailable: ' + e.message); }
 
-  // ---- google drive (bytes) ----
-  var tokenClient = null, accessToken = null, tokenExpiry = 0, folderId = localStorage.getItem('mudlark_archive_folder') || null;
+  // ---- upload gateway: get a one-time ticket (token + folder), no login ----
+  var ticket = null, ticketExpiry = 0;
 
-  function gisReady() { return window.google && google.accounts && google.accounts.oauth2; }
-  (function waitGis(n){
-    if (gisReady()) {
-      tokenClient = google.accounts.oauth2.initTokenClient({ client_id: DRIVE_CLIENT_ID, scope: DRIVE_SCOPE, callback: function(){} });
-    } else if (n < 100) { setTimeout(function(){ waitGis(n+1); }, 100); }
-  })(0);
-
-  function getToken() {
-    return new Promise(function (resolve, reject) {
-      if (accessToken && Date.now() < tokenExpiry) return resolve(accessToken);
-      if (!tokenClient) return reject(new Error('Google sign-in not ready yet — try again in a moment.'));
-      tokenClient.callback = function (resp) {
-        if (resp.error) return reject(new Error(resp.error));
-        accessToken = resp.access_token;
-        tokenExpiry = Date.now() + (resp.expires_in * 1000) - 60000;
-        setSignedIn(true);
-        resolve(accessToken);
-      };
-      tokenClient.requestAccessToken({ prompt: '' });
-    });
+  function getTicket() {
+    if (ticket && Date.now() < ticketExpiry) return Promise.resolve(ticket);
+    return fetch(GATEWAY_URL + '?action=ticket')
+      .then(function (r) { if (!r.ok) throw new Error('Upload gateway unreachable (' + r.status + ')'); return r.json(); })
+      .then(function (d) {
+        if (d.error) throw new Error(d.error);
+        ticket = d; ticketExpiry = Date.now() + 55 * 60 * 1000; // tokens run ~1hr
+        return ticket;
+      });
   }
 
-  function driveFetch(url, opts) {
+  function driveFetch(url, token, opts) {
     opts = opts || {}; opts.headers = opts.headers || {};
-    opts.headers.Authorization = 'Bearer ' + accessToken;
+    opts.headers.Authorization = 'Bearer ' + token;
     return fetch(url, opts).then(function (r) {
       if (!r.ok) return r.text().then(function (t) { throw new Error('Drive ' + r.status + ': ' + t.slice(0, 160)); });
       return r.json();
     });
   }
 
-  function ensureFolder() {
-    if (folderId) return Promise.resolve(folderId);
-    var q = encodeURIComponent("name='" + ARCHIVE_FOLDER_NAME + "' and mimeType='application/vnd.google-apps.folder' and trashed=false");
-    return driveFetch('https://www.googleapis.com/drive/v3/files?q=' + q + '&fields=files(id,name)&spaces=drive')
-      .then(function (d) {
-        if (d.files && d.files.length) return d.files[0].id;
-        return driveFetch('https://www.googleapis.com/drive/v3/files', {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ name: ARCHIVE_FOLDER_NAME, mimeType: 'application/vnd.google-apps.folder' })
-        }).then(function (f) { return f.id; });
-      })
-      .then(function (id) { folderId = id; localStorage.setItem('mudlark_archive_folder', id); return id; });
-  }
-
   function uploadOne(file, ui) {
-    return ensureFolder().then(function (fid) {
-      // 1. open a resumable session
+    return getTicket().then(function (t) {
+      // 1. open a resumable session, straight to Drive with Leo's token
       return fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id,name,mimeType,size,webViewLink,webContentLink', {
         method: 'POST',
-        headers: { Authorization: 'Bearer ' + accessToken, 'Content-Type': 'application/json; charset=UTF-8' },
-        body: JSON.stringify({ name: file.name, parents: [fid] })
-      });
-    }).then(function (sess) {
-      if (!sess.ok) throw new Error('Could not start upload (' + sess.status + ')');
-      var uploadUrl = sess.headers.get('Location');
-      // 2. PUT the bytes with progress
+        headers: { Authorization: 'Bearer ' + t.token, 'Content-Type': 'application/json; charset=UTF-8' },
+        body: JSON.stringify({ name: file.name, parents: [t.folderId] })
+      }).then(function (sess) { return { sess: sess, token: t.token }; });
+    }).then(function (r) {
+      if (!r.sess.ok) throw new Error('Could not start upload (' + r.sess.status + ')');
+      var uploadUrl = r.sess.headers.get('Location');
+      var token = r.token;
+      // 2. PUT the bytes with progress — no size ceiling, this goes direct to Drive
       return new Promise(function (resolve, reject) {
         var xhr = new XMLHttpRequest();
         xhr.open('PUT', uploadUrl);
         xhr.setRequestHeader('Content-Type', file.type || 'application/octet-stream');
         xhr.upload.onprogress = function (e) { if (e.lengthComputable) ui.bar.style.width = Math.round(e.loaded / e.total * 100) + '%'; };
-        xhr.onload = function () { (xhr.status >= 200 && xhr.status < 300) ? resolve(JSON.parse(xhr.responseText)) : reject(new Error('Upload failed (' + xhr.status + ')')); };
+        xhr.onload = function () { (xhr.status >= 200 && xhr.status < 300) ? resolve({ info: JSON.parse(xhr.responseText), token: token }) : reject(new Error('Upload failed (' + xhr.status + ')')); };
         xhr.onerror = function () { reject(new Error('Network error during upload')); };
         xhr.send(file);
       });
-    }).then(function (info) {
+    }).then(function (r) {
+      var info = r.info;
       // 3. make it link-shareable, then 4. index it in firebase
-      return driveFetch('https://www.googleapis.com/drive/v3/files/' + info.id + '/permissions', {
+      return driveFetch('https://www.googleapis.com/drive/v3/files/' + info.id + '/permissions', r.token, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ role: 'reader', type: 'anyone' })
       }).then(function () {
@@ -210,13 +187,11 @@
   // ---- upload orchestration ----
   function handleFiles(files) {
     if (!files || !files.length) return;
-    getToken().then(function () {
-      [].forEach.call(files, function (file) {
-        var ui = addUploadRow(file);
-        uploadOne(file, ui).then(function () { ui.el.remove(); dirty(); })
-          .catch(function (err) { ui.el.classList.add('err'); ui.sub.textContent = err.message; });
-      });
-    }).catch(function (err) { showNote(err.message); });
+    [].forEach.call(files, function (file) {
+      var ui = addUploadRow(file);
+      uploadOne(file, ui).then(function () { ui.el.remove(); dirty(); })
+        .catch(function (err) { ui.el.classList.add('err'); ui.sub.textContent = err.message; });
+    });
   }
 
   function addUploadRow(file) {
@@ -257,7 +232,6 @@
   function fmtSize(n) { n = Number(n) || 0; if (n < 1024) return n + ' B'; if (n < 1048576) return (n/1024).toFixed(0) + ' KB'; if (n < 1073741824) return (n/1048576).toFixed(1) + ' MB'; return (n/1073741824).toFixed(2) + ' GB'; }
   function extOf(name, mime) { var m = (name||'').match(/\.([a-z0-9]{1,5})$/i); if (m) return m[1]; if (/pdf/.test(mime)) return 'pdf'; if (/video/.test(mime)) return 'vid'; if (/audio/.test(mime)) return 'aud'; if (/image/.test(mime)) return 'img'; return 'file'; }
   function typeClass(mime, name) { var s = (mime||'') + ' ' + (name||''); if (/video|\.mp4|\.mov|\.webm/i.test(s)) return 'vid'; if (/audio|\.mp3|\.wav|\.m4a/i.test(s)) return 'aud'; if (/image|\.jpg|\.jpeg|\.png|\.gif|\.webp/i.test(s)) return 'img'; return ''; }
-  function setSignedIn(v) { document.getElementById('signin').innerHTML = v ? 'Signed in · <b>ready to upload</b>' : 'Sign in on first upload'; }
   function showNote(msg) { document.getElementById('note').textContent = msg; }
 
   // ---- dropzone ----
