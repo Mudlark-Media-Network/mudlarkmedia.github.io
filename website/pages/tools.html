@@ -67,38 +67,21 @@
   border: 1px solid var(--rule); border-radius: 10px;
   background: color-mix(in srgb, var(--bg-surf) 55%, transparent);
   padding: 24px; margin-bottom: 20px;
+  display: grid; grid-template-columns: 1fr minmax(280px, 44%); gap: 26px; align-items: start;
 }
-.spine-card.is-planned { opacity: 0.66; }
+.spine-card.is-planned { opacity: 0.72; }
+.spine-main { min-width: 0; }
 .spine-title { font-family: var(--serif-d); font-weight: 500; font-size: clamp(24px, 2.6vw, 34px);
-  letter-spacing: -0.02em; line-height: 1.02; margin-bottom: 8px; }
+  letter-spacing: -0.02em; line-height: 1.02; margin-bottom: 10px; }
 .spine-title em { font-style: italic; color: var(--accent); }
-.spine-desc { font-family: var(--serif-b); font-size: 15px; line-height: 1.5; color: var(--ink-soft);
-  max-width: 64ch; margin-bottom: 20px; }
+.spine-desc { font-family: var(--serif-b); font-size: 15px; line-height: 1.55; color: var(--ink-soft);
+  max-width: 60ch; margin-bottom: 16px; }
+.spine-desc b { color: var(--ink); font-weight: 600; }
 
-/* live mini-dashboard preview */
-.mini {
-  display: grid; grid-template-columns: 1.3fr 1fr; gap: 14px;
-  background: color-mix(in srgb, var(--c-7) 55%, transparent);
-  border: 1px solid var(--rule); border-radius: 8px; padding: 16px; margin-bottom: 18px;
-}
-.mini-glance { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; }
-.mini-stat { background: color-mix(in srgb, var(--bg-surf) 60%, transparent); border: 1px solid var(--rule);
-  border-radius: 6px; padding: 12px 14px; }
-.mini-stat .n { font-family: var(--serif-d); font-size: 26px; line-height: 1; color: var(--ink); }
-.mini-stat .l { font-family: var(--mono); font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase;
-  color: var(--ink-soft); margin-top: 6px; }
-.mini-col h4 { font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.12em; text-transform: uppercase;
-  color: var(--ink-mute); margin-bottom: 8px; }
-.mini-col ul { list-style: none; display: flex; flex-direction: column; gap: 5px; }
-.mini-col li { font-size: 13px; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.mini-col li.muted { color: var(--ink-mute); font-style: italic; }
-.mini-col li .tick { color: var(--accent); margin-right: 6px; }
-
-.subapps { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
-.subapp { font-family: var(--mono); font-size: 11px; letter-spacing: 0.04em;
-  padding: 6px 11px; border: 1px solid var(--rule); border-radius: 3px; color: var(--ink-soft); }
-.subapp.tool { color: var(--ink); border-color: var(--rule-on); }
-.subapp .kind { color: var(--ink-mute); font-size: 9px; margin-left: 6px; text-transform: uppercase; letter-spacing: 0.08em; }
+.inside { font-family: var(--mono); font-size: 11px; color: var(--ink-mute);
+  letter-spacing: 0.02em; margin-bottom: 20px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.inside .lead { text-transform: uppercase; letter-spacing: 0.1em; font-size: 9.5px; }
+.chip { color: var(--ink); border: 1px solid var(--rule-on); border-radius: 3px; padding: 4px 9px; }
 
 .spine-actions { display: flex; gap: 10px; flex-wrap: wrap; }
 .btn { font-family: var(--sans); font-size: 13px; padding: 11px 18px; border-radius: 4px; cursor: pointer;
@@ -106,6 +89,70 @@
 .btn:hover { background: var(--ink); border-color: var(--ink); }
 .btn.ghost { background: transparent; color: var(--ink); }
 .btn.ghost:hover { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+
+/* ══════ ANIMATED MINI-SCREEN — condensed replica of the real dashboard ══════
+   Hardcodes the app's own dark palette so it reads as a screenshot of the tool,
+   not a themed card. Two scenes crossfade on a loop: the dashboard, then a
+   project's mind map. Live numbers are filled by script. */
+.screen {
+  --a-bg:#14110f; --a-bar:#1c1815; --a-panel:#1a1613; --a-card:#221d19;
+  --a-line:rgba(255,255,255,.10); --a-ink:#ece5d2; --a-soft:#9c9583; --a-mute:#6b625a;
+  --a-gold:#c0835e; --a-green:#6f9e5a;
+  position: relative; width: 100%; aspect-ratio: 16 / 10;
+  background: var(--a-bg); border: 1px solid var(--a-line); border-radius: 9px;
+  overflow: hidden; box-shadow: 0 22px 55px -24px rgba(0,0,0,.7);
+}
+.screen-bar { height: 26px; display: flex; align-items: center; justify-content: space-between;
+  padding: 0 10px; background: var(--a-bar); border-bottom: 1px solid var(--a-line); }
+.sb-title { font-family: var(--mono); font-size: 8px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--a-mute); }
+.sb-tabs { display: flex; gap: 4px; }
+.sb-tabs i { width: 16px; height: 6px; border-radius: 2px; background: var(--a-line); display: block; }
+.sb-tabs i.on { background: var(--a-gold); }
+.screen-body { position: absolute; top: 26px; left: 0; right: 0; bottom: 0; }
+.scene { position: absolute; inset: 0; padding: 10px; }
+.scene-dash  { animation: pmSceneA 10s ease-in-out infinite; }
+.scene-graph { opacity: 0; animation: pmSceneB 10s ease-in-out infinite; }
+@keyframes pmSceneA { 0%,42%{opacity:1} 50%,92%{opacity:0} 100%{opacity:1} }
+@keyframes pmSceneB { 0%,42%{opacity:0} 50%,92%{opacity:1} 100%{opacity:0} }
+
+.s-glance { display: grid; grid-template-columns: repeat(3,1fr); gap: 6px; margin-bottom: 8px; }
+.s-stat { background: var(--a-panel); border: 1px solid var(--a-line); border-radius: 5px; padding: 6px 8px; }
+.s-stat b { font-family: var(--serif-d); font-size: 17px; color: var(--a-ink); display: block; line-height: 1; }
+.s-stat span { font-family: var(--mono); font-size: 6px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--a-soft); }
+.s-panels { display: grid; grid-template-columns: 1.35fr 1fr; gap: 6px; height: calc(100% - 48px); }
+.s-panel { position: relative; background: var(--a-panel); border: 1px solid var(--a-line); border-radius: 5px; padding: 7px; overflow: hidden; }
+.s-ph { font-family: var(--mono); font-size: 6px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--a-mute); margin-bottom: 6px; }
+.s-rows { list-style: none; display: flex; flex-direction: column; gap: 4px; }
+.s-rows li { font-size: 8px; color: var(--a-soft); background: var(--a-card); border-radius: 3px; padding: 4px 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 5px; }
+.s-rows li.muted { background: transparent; color: var(--a-mute); font-style: italic; }
+.s-rows li .box { width: 6px; height: 6px; border: 1px solid var(--a-mute); border-radius: 2px; flex: 0 0 auto; }
+.s-rows.todo li:first-child .box { animation: pmTick 4s ease-in-out infinite; }
+@keyframes pmTick { 0%,40%{background:transparent} 55%,95%{background:var(--a-gold); border-color:var(--a-gold)} 100%{background:transparent} }
+.s-scan { position: absolute; left: 6px; right: 6px; height: 15px; top: 20px; border-radius: 3px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(192,131,94,.16), transparent); animation: pmScan 3.4s ease-in-out infinite; }
+@keyframes pmScan { 0%,100%{transform:translateY(0); opacity:0} 25%{opacity:1} 55%{transform:translateY(19px); opacity:1} 80%{opacity:0} }
+
+/* scene B: a project's mind map */
+.g-svg { width: 100%; height: 100%; display: block; }
+.g-svg .ge { stroke: rgba(192,131,94,.4); stroke-width: 1; }
+.g-svg .nd { fill: var(--a-card); stroke: var(--a-line); stroke-width: 1; }
+.g-svg .nd.hub { stroke: rgba(192,131,94,.6); animation: pmHub 2.6s ease-in-out infinite; }
+.g-svg .lb { fill: var(--a-soft); font-family: var(--mono); font-size: 7px; }
+.g-svg .lb.hubk { fill: var(--a-gold); }
+@keyframes pmHub { 0%,100%{ filter: drop-shadow(0 0 0 rgba(192,131,94,0)); } 50%{ filter: drop-shadow(0 0 4px rgba(192,131,94,.6)); } }
+
+.ghost .scene-dash, .ghost .scene-graph { animation: none; }
+.ghost .scene-graph { display: none; }
+.ghost .s-stat b { color: var(--a-mute); }
+.ghost .screen::after { content: 'Planned'; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--a-mute);
+  background: rgba(20,17,15,.5); }
+
+@media (prefers-reduced-motion: reduce) {
+  .scene-dash { animation: none; opacity: 1; }
+  .scene-graph, .s-scan { animation: none; opacity: 0; }
+  .s-rows.todo li:first-child .box { animation: none; }
+}
 
 /* ── STANDALONE TOOL ROW ── */
 .tool-row { display: block; padding: 20px 0; border-bottom: 1px solid var(--rule); }
@@ -115,9 +162,9 @@
 .tr-name { font-family: var(--serif-d); font-weight: 500; font-size: clamp(20px, 2vw, 26px);
   letter-spacing: -0.015em; margin-bottom: 5px; transition: color .15s; }
 .tr-name em { font-style: italic; color: var(--accent); }
-.tr-desc { font-family: var(--serif-b); font-size: 14px; color: var(--ink-soft); max-width: 64ch; }
+.tr-desc { font-family: var(--serif-b); font-size: 14.5px; line-height: 1.5; color: var(--ink-soft); max-width: 66ch; }
 
-@media (max-width: 720px) { .mini { grid-template-columns: 1fr; } .mini-glance { grid-template-columns: 1fr; } }
+@media (max-width: 820px) { .spine-card { grid-template-columns: 1fr; } .spine-preview { order: -1; } }
 </style>
 </head>
 <body>
@@ -137,10 +184,10 @@
 
   <section class="wrap">
     <p class="tools-intro">
-      Defensive utilities, built to be used by anyone for any purpose. Two shapes: a
-      <b>spine</b> is a workspace with its own dashboard that hosts its own tools; a
-      <b>standalone tool</b> is a single app that works on its own and can also plug into a
-      spine. Each is tagged with the capability tier it runs on.
+      Defensive utilities, built to be used by anyone for any purpose. A <b>spine</b> is a
+      workspace with its own dashboard that holds several tools at once; a <b>standalone
+      tool</b> is a single app that works on its own and can also plug into a spine. Each
+      card explains what it does and the tier it runs on.
     </p>
   </section>
 
@@ -150,54 +197,140 @@
 
     <!-- Project Manager — live rich card -->
     <div class="spine-card">
-      <div class="tags"><span class="badge spine">Spine</span><span class="badge t2">Tier 2 · Firebase</span><span class="st live">Live</span></div>
-      <h2 class="spine-title">Project <em>Manager</em></h2>
-      <p class="spine-desc">One workspace for running any project. Opens on a dashboard — your projects, a to-do list, and everything at a glance — then you open a project to work its Mind Map, tasks, and evidence together.</p>
-
-      <div class="mini" id="pm-mini">
-        <div class="mini-glance">
-          <div class="mini-stat"><div class="n" id="pm-projects">0</div><div class="l">Projects</div></div>
-          <div class="mini-stat"><div class="n" id="pm-tasks">0</div><div class="l">Open tasks</div></div>
-          <div class="mini-stat"><div class="n" id="pm-todos">0</div><div class="l">To-do open</div></div>
+      <div class="spine-main">
+        <div class="tags"><span class="badge spine">Spine</span><span class="badge t2">Tier 2 · Firebase</span><span class="st live">Live</span></div>
+        <h2 class="spine-title">Project <em>Manager</em></h2>
+        <p class="spine-desc">
+          One workspace for running any project — an investigation, an event, anything with moving
+          parts. It opens on a <b>dashboard</b>: every project you've started, a running
+          <b>to-do list</b> that spans all of them, and the counts at a glance. Open a project and
+          it becomes the frame for everything that project needs — a live <b>Mind Map</b> you build
+          with anyone in the world, a <b>task board</b> that moves work from to-do to done, and an
+          <b>evidence shelf</b> holding the documents and references it stands on. Each piece is
+          there when you need it, out of the way when you don't.
+        </p>
+        <p class="inside"><span class="lead">Tool inside:</span> <span class="chip">Mind Map</span></p>
+        <div class="spine-actions">
+          <a class="btn" href="/website/pages/tools/project.html">Open Project Manager <span aria-hidden="true">→</span></a>
+          <button class="btn ghost" id="pm-new">+ New project</button>
         </div>
-        <div class="mini-col"><h4>Projects</h4><ul id="pm-project-list"><li class="muted">No projects yet</li></ul></div>
-        <div class="mini-col"><h4>To-Do</h4><ul id="pm-todo-list"><li class="muted">Nothing on the list</li></ul></div>
       </div>
 
-      <div class="subapps">
-        <span class="subapp tool">Mind Map <span class="kind">tool</span></span>
-        <span class="subapp">Task Board <span class="kind">segment</span></span>
-        <span class="subapp">Evidence Shelf <span class="kind">segment</span></span>
-        <span class="subapp">Research Library <span class="kind">planned</span></span>
-      </div>
-
-      <div class="spine-actions">
-        <a class="btn" href="/website/pages/tools/project.html">Open Project Manager <span aria-hidden="true">→</span></a>
-        <button class="btn ghost" id="pm-new">+ New project</button>
+      <div class="spine-preview">
+        <div class="screen" role="img" aria-label="Preview of the Project Manager dashboard">
+          <div class="screen-bar">
+            <span class="sb-title">Project Manager</span>
+            <span class="sb-tabs"><i></i><i></i><i class="on"></i></span>
+          </div>
+          <div class="screen-body">
+            <!-- Scene A: dashboard -->
+            <div class="scene scene-dash">
+              <div class="s-glance">
+                <div class="s-stat"><b id="pm-projects">0</b><span>Projects</span></div>
+                <div class="s-stat"><b id="pm-tasks">0</b><span>Tasks</span></div>
+                <div class="s-stat"><b id="pm-todos">0</b><span>To-do</span></div>
+              </div>
+              <div class="s-panels">
+                <div class="s-panel">
+                  <div class="s-ph">Projects</div>
+                  <ul class="s-rows" id="pm-project-list"><li class="muted">No projects yet</li></ul>
+                  <span class="s-scan"></span>
+                </div>
+                <div class="s-panel">
+                  <div class="s-ph">To-Do</div>
+                  <ul class="s-rows todo" id="pm-todo-list"><li class="muted">Empty</li></ul>
+                </div>
+              </div>
+            </div>
+            <!-- Scene B: a project's mind map -->
+            <div class="scene scene-graph" aria-hidden="true">
+              <svg class="g-svg" viewBox="0 0 220 120" preserveAspectRatio="xMidYMid meet">
+                <line class="ge" x1="110" y1="62" x2="52" y2="32"></line>
+                <line class="ge" x1="110" y1="62" x2="170" y2="38"></line>
+                <line class="ge" x1="110" y1="62" x2="150" y2="96"></line>
+                <line class="ge" x1="110" y1="62" x2="60" y2="92"></line>
+                <circle class="nd hub" cx="110" cy="62" r="7"></circle>
+                <circle class="nd" cx="52" cy="32" r="5"></circle>
+                <circle class="nd" cx="170" cy="38" r="5"></circle>
+                <circle class="nd" cx="150" cy="96" r="5"></circle>
+                <circle class="nd" cx="60" cy="92" r="5"></circle>
+                <text class="lb hubk" x="110" y="50" text-anchor="middle">Case</text>
+                <text class="lb" x="52" y="24" text-anchor="middle">Records</text>
+                <text class="lb" x="170" y="30" text-anchor="middle">People</text>
+                <text class="lb" x="150" y="112" text-anchor="middle">Press</text>
+                <text class="lb" x="60" y="108" text-anchor="middle">Agencies</text>
+              </svg>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
 
     <!-- Command Center — planned -->
-    <div class="spine-card is-planned">
-      <div class="tags"><span class="badge spine">Spine</span><span class="badge t2">Tier 3 · Gemini</span><span class="st">Planned</span></div>
-      <h2 class="spine-title">Command <em>Center</em></h2>
-      <p class="spine-desc">A live board of what's happening right now, grounded in current sources — the room you stand in to watch a situation unfold.</p>
-      <div class="subapps">
-        <span class="subapp">World Events <span class="kind">segment</span></span>
-        <span class="subapp">Protest Finder <span class="kind">segment</span></span>
-        <span class="subapp tool">Internet Self-Search <span class="kind">tool</span></span>
+    <div class="spine-card is-planned ghost">
+      <div class="spine-main">
+        <div class="tags"><span class="badge spine">Spine</span><span class="badge t2">Tier 3 · Gemini</span><span class="st">Planned</span></div>
+        <h2 class="spine-title">Command <em>Center</em></h2>
+        <p class="spine-desc">
+          The room you stand in to watch a situation unfold. A <b>live board</b> of what's happening
+          right now, grounded in current sources — pull a <b>world-events feed</b> onto the wall,
+          run a <b>protest / gathering finder</b> for where things are moving on the ground, and
+          keep an <b>internet self-search</b> running to see what the open web is saying. Built to
+          give you a fast, honest read of a live situation without ten browser tabs.
+        </p>
+        <p class="inside"><span class="lead">Tool inside:</span> <span class="chip">Internet Self-Search</span></p>
+      </div>
+      <div class="spine-preview">
+        <div class="screen" role="img" aria-label="Command Center — planned">
+          <div class="screen-bar"><span class="sb-title">Command Center</span><span class="sb-tabs"><i></i><i></i><i></i></span></div>
+          <div class="screen-body">
+            <div class="scene scene-dash">
+              <div class="s-glance">
+                <div class="s-stat"><b>—</b><span>Signals</span></div>
+                <div class="s-stat"><b>—</b><span>Regions</span></div>
+                <div class="s-stat"><b>—</b><span>Alerts</span></div>
+              </div>
+              <div class="s-panels">
+                <div class="s-panel"><div class="s-ph">Live feed</div><ul class="s-rows"><li class="muted">—</li><li class="muted">—</li></ul></div>
+                <div class="s-panel"><div class="s-ph">On the ground</div><ul class="s-rows"><li class="muted">—</li></ul></div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
 
     <!-- Digital Checkup — planned -->
-    <div class="spine-card is-planned">
-      <div class="tags"><span class="badge spine">Spine</span><span class="badge t1">Tier 1–4</span><span class="st">Planned</span></div>
-      <h2 class="spine-title">Digital <em>Checkup</em></h2>
-      <p class="spine-desc">A diagnostic for your own safety — walk through your exposure and posture, and see where you stand at a glance.</p>
-      <div class="subapps">
-        <span class="subapp">OpSec Self-Assessment <span class="kind">segment</span></span>
-        <span class="subapp">Virus / File Scanner <span class="kind">segment</span></span>
-        <span class="subapp tool">Web Proxy <span class="kind">tool</span></span>
+    <div class="spine-card is-planned ghost">
+      <div class="spine-main">
+        <div class="tags"><span class="badge spine">Spine</span><span class="badge t1">Tier 1–4</span><span class="st">Planned</span></div>
+        <h2 class="spine-title">Digital <em>Checkup</em></h2>
+        <p class="spine-desc">
+          A diagnostic for your own safety, the way a checkup walks your body. Move through your
+          exposure step by step — an <b>OpSec self-assessment</b> that builds your threat model, a
+          <b>file / link scanner</b> to test what you're about to trust, and a read on what's already
+          public about you — and end with a <b>posture score</b> and a concrete plan. For survivors,
+          sources, and anyone who needs to know where they stand.
+        </p>
+        <p class="inside"><span class="lead">Tool inside:</span> <span class="chip">Web Proxy</span></p>
+      </div>
+      <div class="spine-preview">
+        <div class="screen" role="img" aria-label="Digital Checkup — planned">
+          <div class="screen-bar"><span class="sb-title">Digital Checkup</span><span class="sb-tabs"><i></i><i></i><i></i></span></div>
+          <div class="screen-body">
+            <div class="scene scene-dash">
+              <div class="s-glance">
+                <div class="s-stat"><b>—</b><span>Score</span></div>
+                <div class="s-stat"><b>—</b><span>Exposed</span></div>
+                <div class="s-stat"><b>—</b><span>Fixed</span></div>
+              </div>
+              <div class="s-panels">
+                <div class="s-panel"><div class="s-ph">Checklist</div><ul class="s-rows"><li class="muted">—</li><li class="muted">—</li></ul></div>
+                <div class="s-panel"><div class="s-ph">Findings</div><ul class="s-rows"><li class="muted">—</li></ul></div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -209,13 +342,22 @@
     <a class="tool-row is-live" href="/website/pages/tools/mindmap.html">
       <div class="tags"><span class="badge t2">Tier 2 · Firebase</span><span class="st live">Live</span><span class="st">also the graph node</span></div>
       <div class="tr-name">Mind <em>Map</em></div>
-      <p class="tr-desc">The relationship lens — pins, nodes, and document uploads, synced live between anyone working the same board. Runs on its own or as the graph node inside the Project Manager.</p>
+      <p class="tr-desc">
+        The relationship lens. Drop pins and nodes on a board, connect them, attach documents,
+        and lay out how the pieces of something actually relate. It syncs live between everyone
+        working the same board, anywhere in the world, and saves to a portable file you can carry
+        off. Use it on its own, or open it inside the Project Manager as a project's graph.
+      </p>
     </a>
 
     <div class="tool-row is-planned">
       <div class="tags"><span class="badge t1">Tier 1 · Client</span><span class="st">Planned</span></div>
       <div class="tr-name">OpSec Self-Assessment</div>
-      <p class="tr-desc">A walkthrough that builds your own threat model and hands back a plan. Runs entirely in your browser; also a segment of Digital Checkup.</p>
+      <p class="tr-desc">
+        A guided walkthrough that asks about your situation and builds your own threat model, then
+        hands back a concrete plan of what to lock down first. Runs entirely in your browser —
+        nothing you enter leaves the page. Also a step inside the Digital Checkup.
+      </p>
     </div>
   </section>
 
@@ -224,9 +366,8 @@
 <div data-site-chrome="footer"></div>
 
 <script>
-// The Project Manager card is a live at-a-glance of the spine's own data
-// (same localStorage the spine uses), so the tools page shows the real
-// workspace, not a mockup. Read-only here except "+ New project".
+// The Project Manager preview shows the spine's REAL data (same localStorage the
+// spine uses), so the little screen is a true condensed view, not a mockup.
 (function () {
   function lsGet(k, d){ try { return JSON.parse(localStorage.getItem(k)) || d; } catch(e){ return d; } }
   function taskCount(pid){ var t = lsGet('mudlark_tasks_' + pid, {todo:[],doing:[],done:[]}); return (t.todo||[]).length + (t.doing||[]).length; }
@@ -234,10 +375,11 @@
 
   var projects = lsGet('mudlark_projects', []);
   var todos = lsGet('mudlark_global_todo', []);
+  var openT = todos.filter(function(t){ return !t.done; });
 
   document.getElementById('pm-projects').textContent = projects.length;
   document.getElementById('pm-tasks').textContent = projects.reduce(function(n,p){ return n + taskCount(p.id); }, 0);
-  document.getElementById('pm-todos').textContent = todos.filter(function(t){ return !t.done; }).length;
+  document.getElementById('pm-todos').textContent = openT.length;
 
   var pl = document.getElementById('pm-project-list');
   if (projects.length) {
@@ -246,11 +388,14 @@
     if (projects.length > 3) { var m=document.createElement('li'); m.className='muted'; m.textContent='+ '+(projects.length-3)+' more'; pl.appendChild(m); }
   }
   var tl = document.getElementById('pm-todo-list');
-  var openT = todos.filter(function(t){ return !t.done; });
   if (openT.length) {
     tl.innerHTML = '';
-    openT.slice(0,3).forEach(function(t){ var li=document.createElement('li'); li.innerHTML='<span class="tick">□</span>'; li.appendChild(document.createTextNode(t.text)); tl.appendChild(li); });
-    if (openT.length > 3) { var m=document.createElement('li'); m.className='muted'; m.textContent='+ '+(openT.length-3)+' more'; tl.appendChild(m); }
+    openT.slice(0,3).forEach(function(t){
+      var li=document.createElement('li');
+      var b=document.createElement('span'); b.className='box'; li.appendChild(b);
+      li.appendChild(document.createTextNode(t.text));
+      tl.appendChild(li);
+    });
   }
 
   document.getElementById('pm-new').addEventListener('click', function(){
