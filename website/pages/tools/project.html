@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" style="background:#14110f">
+<html lang="en" style="background:#211d1b">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,6 +7,7 @@
 <title>Workspace Hub — Mudlark Media</title>
 <meta name="description" content="The Workspace Hub: an at-a-glance dashboard of projects and tasks. Open a project to work its mind map, archive, and tasks.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/website/site.css">
 
 <!-- SPINE: Workspace Hub.
      Default view is the DASHBOARD (global): projects, a to-do list, the general
@@ -24,13 +25,21 @@
 
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
+  /* Inherit the site's palette, fonts, and saved-theme overrides from site.css;
+     remap the hub's local surface names onto those tokens so the Workspace Hub
+     reads as part of the site, not as the Mind Map it was cloned from. */
   :root {
-    --bg:#14110f; --bar:#1c1815; --panel:#1a1613; --card:#221d19; --line:rgba(255,255,255,.10);
-    --ink:#ece5d2; --ink-soft:#9c9583; --ink-mute:#6b625a;
-    --gold:#c0835e; --gold-line:rgba(192,131,94,.5); --green:#6f9e5a; --red:#d98a6a;
-    --mono:ui-monospace,'Cascadia Code','Azeret Mono',monospace; --sans:system-ui,sans-serif;
+    --accent: var(--gold);
+    --bar:   color-mix(in srgb, var(--bg) 92%, var(--c-9) 8%);
+    --panel: color-mix(in srgb, var(--bg) 94%, var(--c-9) 6%);
+    --card:  color-mix(in srgb, var(--bg) 88%, var(--c-9) 12%);
+    --line:      var(--rule);
+    --gold-line: color-mix(in srgb, var(--gold) 50%, transparent);
+    --green: var(--c-6); --red: var(--rust);
+    --sans:  var(--serif-b);
+    /* --bg, --ink, --ink-soft, --ink-mute, --gold, --mono come from site.css */
   }
-  html,body{height:100%;background:var(--bg);color:var(--ink);font-family:var(--sans);}
+  html,body{height:100%;background:var(--bg);color:var(--ink);font-family:var(--serif-b);}
   body{display:flex;flex-direction:column;overflow:hidden;}
 
   .topbar{flex:0 0 auto;display:flex;align-items:center;gap:16px;height:52px;padding:0 16px;background:var(--bar);border-bottom:1px solid var(--line);}
