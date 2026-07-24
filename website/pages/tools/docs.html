@@ -38,52 +38,74 @@
   html,body{height:100%;background:var(--bg);color:var(--ink);font-family:var(--serif-b);}
   body{display:flex;flex-direction:column;overflow:hidden;}
 
-  .bar{flex:0 0 auto;display:flex;align-items:center;gap:14px;height:48px;padding:0 16px;background:var(--bar);border-bottom:1px solid var(--line);}
-  .bar h1{font-size:14px;font-weight:600;}
-  .home-link{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-mute);text-decoration:none;padding:6px 10px;border:1px solid var(--line);border-radius:3px;transition:color .15s,border-color .15s;}
+  h1{font-family:var(--serif-d);font-weight:500;letter-spacing:-.015em;color:var(--ink);}
+  .bar{flex:0 0 auto;display:flex;align-items:center;gap:12px;height:54px;padding:0 18px;background:var(--bar);border-bottom:1px solid var(--line);}
+  .bar h1{font-size:16px;letter-spacing:-.01em;}
+  .bar .sp{flex:1 1 auto;}
+  .home-link{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-mute);text-decoration:none;padding:6px 11px;border:1px solid var(--line);transition:color .15s,border-color .15s;}
   .home-link:hover{color:var(--ink);border-color:var(--gold-line);}
-  .mudlark-embedded .bar{display:none;}
+  .btn-s{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);background:transparent;border:1px solid var(--gold-line);padding:7px 11px;cursor:pointer;transition:background .15s,color .15s;white-space:nowrap;}
+  .btn-s:hover{background:var(--gold);color:var(--bg);}
+  .hbtn{font-family:var(--mono);font-size:14px;line-height:1;color:var(--ink-soft);background:transparent;border:1px solid var(--line);width:30px;height:28px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:color .15s,border-color .15s,background .15s;}
+  .hbtn:hover{color:var(--gold);border-color:var(--gold-line);}
+  .hbtn.on{color:var(--bg);background:var(--gold);border-color:var(--gold);}
+  /* Embedded in the Hub: the spine owns the title/back link, but the Archive's
+     own actions (search, add files) must stay reachable, so keep the bar. */
+  .mudlark-embedded .bar .home-link, .mudlark-embedded .bar h1{display:none;}
 
-  .wrap{flex:1 1 auto;overflow:auto;padding:18px;max-width:900px;width:100%;margin:0 auto;}
+  .wsearch{display:none;gap:8px;align-items:center;padding:10px 18px;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--bg) 55%,transparent);}
+  .wsearch.open{display:flex;}
+  .wsearch input[type=search]{flex:1 1 auto;min-width:0;background:var(--bg);border:1px solid var(--line);color:var(--ink);padding:7px 10px;font-size:12.5px;font-family:var(--serif-b);outline:none;}
+  .wsearch input[type=search]:focus{border-color:var(--gold-line);}
+  .wsearch select{background:var(--bg);border:1px solid var(--line);color:var(--ink-soft);padding:7px 6px;font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;outline:none;}
+  .fchip{display:none;align-items:center;gap:5px;font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold-line);padding:4px 4px 4px 8px;}
+  .fchip.on{display:inline-flex;}
+  .fchip button{background:none;border:none;color:var(--ink-mute);cursor:pointer;font-size:13px;line-height:1;padding:0 2px;}
 
-  .dropzone{border:1.5px dashed var(--line);border-radius:8px;padding:26px 20px;text-align:center;transition:border-color .15s,background .15s;margin-bottom:16px;}
-  .dropzone.drag{border-color:var(--gold);background:rgba(192,131,94,.06);}
-  .dropzone p{font-size:14px;color:var(--ink-soft);margin-bottom:12px;}
-  .dropzone .hint{font-family:var(--mono);font-size:10px;color:var(--ink-mute);margin-top:10px;letter-spacing:.04em;}
-  .choose{background:var(--gold);color:var(--bg);border:none;border-radius:4px;padding:9px 18px;font-size:13px;font-family:var(--sans);cursor:pointer;}
-  .choose:hover{background:var(--ink);}
-
-  .uploads{display:flex;flex-direction:column;gap:8px;margin-bottom:16px;}
-  .up{background:var(--card);border:1px solid var(--line);border-radius:5px;padding:9px 12px;position:relative;overflow:hidden;}
+  .droppable{flex:1 1 auto;overflow:auto;position:relative;}
+  .droppable.drag{outline:2px dashed var(--gold-line);outline-offset:-8px;}
+  .uploads{display:flex;flex-direction:column;gap:8px;padding:14px 18px 0;max-width:1140px;margin:0 auto;}
+  .up{background:var(--bg-surf);border:1px solid var(--line);padding:9px 12px;position:relative;overflow:hidden;}
   .up .un{font-size:13px;color:var(--ink);}
   .up .us{font-family:var(--mono);font-size:10px;color:var(--ink-mute);margin-top:3px;}
   .up .ubar{position:absolute;left:0;bottom:0;height:2px;background:var(--gold);width:0;transition:width .2s;}
   .up.err{border-color:var(--red);} .up.err .us{color:var(--red);}
 
-  .list{display:flex;flex-direction:column;gap:8px;}
-  .file{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:5px;padding:11px 13px;}
-  .file .ic{font-family:var(--mono);font-size:8px;letter-spacing:.06em;color:var(--bg);background:var(--ink-soft);border-radius:2px;padding:3px 5px;flex:0 0 auto;text-transform:uppercase;}
-  .file .ic.vid{background:var(--gold);} .file .ic.aud{background:var(--green);} .file .ic.img{background:#7a9ec0;}
-  .file .fbody{flex:1 1 auto;min-width:0;}
-  .file .fn{font-size:14px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .file .fn a{color:var(--ink);text-decoration:none;} .file .fn a:hover{color:var(--gold);}
-  .file .fm{font-family:var(--mono);font-size:10px;color:var(--ink-mute);margin-top:2px;}
-  .file .open{font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--gold);text-decoration:none;border:1px solid var(--gold-line);border-radius:3px;padding:5px 9px;flex:0 0 auto;}
-  .file .open:hover{background:var(--gold);color:var(--bg);}
-  .file .rm{font-family:var(--mono);font-size:9px;color:var(--ink-mute);background:none;border:1px solid var(--line);border-radius:3px;padding:5px 8px;cursor:pointer;flex:0 0 auto;}
-  .file .rm:hover{color:var(--red);border-color:var(--red);}
-  .file .sel{appearance:none;width:15px;height:15px;border:1px solid var(--ink-mute);border-radius:3px;cursor:pointer;flex:0 0 auto;position:relative;}
-  .file .sel:checked{background:var(--gold);border-color:var(--gold);}
-  .file .sel:checked::after{content:'✓';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--bg);font-size:10px;}
-  .file .tonode{font-family:var(--mono);font-size:13px;line-height:1;color:var(--ink-mute);background:none;border:1px solid var(--line);border-radius:3px;padding:4px 8px;cursor:pointer;flex:0 0 auto;transition:color .12s,border-color .12s;}
-  .file .tonode:hover{color:var(--gold);border-color:var(--gold-line);}
-  .selbar{display:none;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;padding:10px 12px;background:var(--card);border:1px solid var(--gold-line);border-radius:5px;}
+  .selbar{display:none;align-items:center;justify-content:space-between;gap:10px;padding:9px 18px;border-bottom:1px solid var(--gold-line);background:color-mix(in srgb,var(--gold) 8%,transparent);}
   .selbar.open{display:flex;}
-  .selbar .sc{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);}
-  .selbar button{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);background:transparent;border:1px solid var(--gold-line);border-radius:3px;padding:6px 12px;cursor:pointer;}
+  .selbar .sc{font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);}
+  .selbar button{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);background:transparent;border:1px solid var(--gold-line);padding:6px 12px;cursor:pointer;}
   .selbar button:hover{background:var(--gold);color:var(--bg);}
-  .empty{color:var(--ink-mute);font-style:italic;font-size:13px;padding:22px 4px;text-align:center;}
-  .note{font-family:var(--mono);font-size:10px;color:var(--ink-mute);margin-top:14px;line-height:1.5;}
+  .note{display:none;font-family:var(--mono);font-size:10px;color:var(--green);letter-spacing:.05em;padding:9px 18px;border-bottom:1px solid var(--line);}
+  .note.on{display:block;}
+
+  /* gallery — at-a-glance */
+  .gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px;padding:18px;max-width:1140px;margin:0 auto;}
+  .gallery .empty{grid-column:1 / -1;}
+  .tile{display:flex;flex-direction:column;min-width:0;}
+  .tile .thumb{position:relative;aspect-ratio:1 / 1;background:var(--bg-surf);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;overflow:hidden;}
+  .tile .thumb img{width:100%;height:100%;object-fit:cover;display:block;}
+  .tile .thumb .ft{font-family:var(--mono);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);}
+  .tile a.open{position:absolute;inset:0;z-index:1;}
+  .tile .sel{appearance:none;width:16px;height:16px;border:1px solid var(--ink-mute);cursor:pointer;position:absolute;top:8px;left:8px;z-index:2;background:rgba(19,18,16,.72);}
+  .tile .sel:checked{background:var(--gold);border-color:var(--gold);}
+  .tile .sel:checked::after{content:'✓';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--bg);font-size:11px;}
+  .tile .tonode{position:absolute;top:6px;right:6px;z-index:2;font-family:var(--mono);font-size:13px;line-height:1;color:var(--ink-soft);background:rgba(19,18,16,.72);border:1px solid var(--line);padding:4px 7px;cursor:pointer;opacity:0;transition:opacity .12s,color .12s;}
+  .tile:hover .tonode{opacity:1;} .tile .tonode:hover{color:var(--gold);border-color:var(--gold-line);}
+  .tile .rm{position:absolute;bottom:6px;right:6px;z-index:2;font-family:var(--mono);font-size:9px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);background:rgba(19,18,16,.72);border:1px solid var(--line);padding:4px 7px;cursor:pointer;opacity:0;transition:opacity .12s,color .12s;}
+  .tile:hover .rm{opacity:1;} .tile .rm:hover{color:var(--red);border-color:var(--red);}
+  .tile .cap{font-family:var(--serif-d);font-weight:500;font-size:12.5px;letter-spacing:-.005em;color:var(--ink);margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .tile .fm{font-family:var(--mono);font-size:9.5px;color:var(--ink-mute);margin-top:3px;}
+  .tile .eng{display:flex;align-items:center;gap:11px;flex-wrap:wrap;margin-top:6px;}
+  .like{display:inline-flex;align-items:center;gap:5px;background:none;border:none;padding:0;cursor:pointer;color:var(--ink-mute);font-family:var(--mono);font-size:10.5px;letter-spacing:.04em;transition:color .12s;}
+  .like:hover,.like.on{color:var(--gold);}
+  .like .heart{font-size:12px;line-height:1;}
+  .tag{font-family:var(--mono);font-size:10px;letter-spacing:.03em;color:var(--ink-soft);background:none;border:none;padding:0;cursor:pointer;transition:color .12s;}
+  .tag:hover{color:var(--gold);}
+  .addtag{font-family:var(--mono);font-size:10px;letter-spacing:.05em;color:var(--ink-mute);background:none;border:none;padding:0;cursor:pointer;transition:color .12s;}
+  .addtag:hover{color:var(--gold);}
+  .tagin{width:96px;background:var(--bg);border:1px solid var(--gold-line);color:var(--ink);padding:2px 6px;font-family:var(--mono);font-size:10px;outline:none;}
+  .empty{color:var(--ink-mute);font-style:italic;font-size:13px;padding:26px 16px;text-align:center;}
 </style>
 </head>
 <body>
@@ -91,22 +113,20 @@
   <div class="bar">
     <a class="home-link" href="/website/pages/tools.html">&#8592; Tools</a>
     <h1>Archive</h1>
+    <span class="sp"></span>
+    <button class="hbtn" id="btn-search" title="Search">⌕</button>
+    <button class="btn-s" id="choose">+ Add files</button>
+    <input type="file" id="file-input" multiple hidden>
   </div>
-
-  <div class="wrap">
-    <div class="dropzone" id="dz">
-      <p>Drop files here, or</p>
-      <button class="choose" id="choose">Choose files</button>
-      <input type="file" id="file-input" multiple hidden>
-      <p class="hint">Any file — PDF to music video. Stored in Google Drive, shared by link.</p>
-    </div>
+  <div class="wsearch" id="wsearch"></div>
+  <div class="selbar" id="selbar">
+    <span class="sc" id="selcount">0 selected</span>
+    <button id="selmake">Make 0 nodes →</button>
+  </div>
+  <p class="note" id="note"></p>
+  <div class="droppable" id="dz">
     <div class="uploads" id="uploads"></div>
-    <div class="selbar" id="selbar">
-      <span class="sc" id="selcount">0 documents selected</span>
-      <button id="selmake">Make 0 nodes →</button>
-    </div>
-    <div class="list" id="list"><div class="empty">Loading…</div></div>
-    <p class="note" id="note"></p>
+    <div class="gallery" id="list"><div class="empty">Loading…</div></div>
   </div>
 
 <script>
@@ -266,14 +286,70 @@
       .catch(function (err) { showNote('Could not send to the Mind Map: ' + err.message); });
   }
 
+  // ---- engagement: likes + tags (anyone), search / sort / filter ----
+  function myUid(){ var u=localStorage.getItem('collab_userid'); if(!u){ u='u_'+Math.random().toString(36).slice(2)+Date.now().toString(36); localStorage.setItem('collab_userid',u); } return u; }
+  function likeCount(o){ return o && o.likes ? Object.keys(o.likes).length : 0; }
+  function iLike(o){ return !!(o && o.likes && o.likes[myUid()]); }
+  function toggleLike(ref,o){ ref.child('likes/'+myUid()).set(iLike(o)?null:true); }
+  function tagList(o){ return o && o.tags ? Object.keys(o.tags) : []; }
+  function normTag(t){ return (t||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,24); }
+  function isVisual(d){ return /image|pdf|video|\.(jpe?g|png|gif|webp|bmp|svg|pdf|mp4|mov|webm|mkv|avi)$/i.test((d.mime||'')+' '+(d.name||'')); }
+  function driveThumb(id){ return 'https://drive.google.com/thumbnail?id='+encodeURIComponent(id)+'&sz=w400'; }
+  var galSetTag=function(){};
+
+  function buildEngagement(ref, o){
+    var eng=document.createElement('div'); eng.className='eng';
+    var like=document.createElement('button'); like.className='like'+(iLike(o)?' on':'');
+    like.innerHTML='<span class="heart">'+(iLike(o)?'♥':'♡')+'</span>'+likeCount(o);
+    like.addEventListener('click',function(e){ e.stopPropagation(); e.preventDefault(); toggleLike(ref,o); });
+    eng.appendChild(like);
+    tagList(o).forEach(function(t){ var c=document.createElement('button'); c.className='tag'; c.textContent='#'+t;
+      c.addEventListener('click',function(e){ e.stopPropagation(); e.preventDefault(); galSetTag(t); }); eng.appendChild(c); });
+    var add=document.createElement('button'); add.className='addtag'; add.textContent='+ tag';
+    add.addEventListener('click',function(e){ e.stopPropagation(); e.preventDefault();
+      var inp=document.createElement('input'); inp.className='tagin'; inp.placeholder='tag'; add.replaceWith(inp); inp.focus();
+      var done=false; function commit(){ if(done)return; done=true; (inp.value||'').split(/[\s,]+/).forEach(function(t){ var v=normTag(t); if(v) ref.child('tags/'+v).set(true); }); }
+      inp.addEventListener('keydown',function(ev){ if(ev.key==='Enter'){ ev.preventDefault(); commit(); } else if(ev.key==='Escape'){ done=true; inp.replaceWith(add); } });
+      inp.addEventListener('blur',commit);
+    });
+    eng.appendChild(add);
+    return eng;
+  }
+
+  var state={ q:'', sort:'recent', tag:'' }, allItems={};
+  (function(){
+    var host=document.getElementById('wsearch');
+    var search=document.createElement('input'); search.type='search'; search.placeholder='Search files…';
+    search.addEventListener('input',function(){ state.q=search.value; render(allItems); });
+    var sort=document.createElement('select');
+    [['recent','Recent'],['likes','Most liked'],['az','A–Z']].forEach(function(o){ var op=document.createElement('option'); op.value=o[0]; op.textContent=o[1]; sort.appendChild(op); });
+    sort.addEventListener('change',function(){ state.sort=sort.value; render(allItems); });
+    var chip=document.createElement('span'); chip.className='fchip'; var lbl=document.createElement('span'); var x=document.createElement('button'); x.textContent='×';
+    chip.appendChild(lbl); chip.appendChild(x);
+    galSetTag=function(t){ state.tag=t; lbl.textContent='#'+t; chip.classList.add('on'); render(allItems); };
+    x.addEventListener('click',function(){ state.tag=''; chip.classList.remove('on'); render(allItems); });
+    host.appendChild(search); host.appendChild(sort); host.appendChild(chip);
+  })();
+  document.getElementById('btn-search').addEventListener('click',function(){ var bar=document.getElementById('wsearch'); var open=bar.classList.toggle('open'); this.classList.toggle('on',open); if(open){ var i=bar.querySelector('input'); if(i) i.focus(); } });
+
+  function filterSortKeys(items){
+    var keys=Object.keys(items||{});
+    if(state.tag) keys=keys.filter(function(k){ var o=items[k]; return o.tags && o.tags[state.tag]; });
+    if(state.q){ var q=state.q.toLowerCase(); keys=keys.filter(function(k){ var o=items[k]; return ((o.name||'')+' '+tagList(o).join(' ')).toLowerCase().indexOf(q)>=0; }); }
+    keys.sort(function(a,b){ var oa=items[a],ob=items[b];
+      if(state.sort==='likes') return (likeCount(ob)-likeCount(oa))||((ob.at||0)-(oa.at||0));
+      if(state.sort==='az') return ((oa.name||'').localeCompare(ob.name||''));
+      return (ob.at||0)-(oa.at||0); });
+    return keys;
+  }
+
   function refreshSelBar() {
     var bar = document.getElementById('selbar');
     var n = selected.size;
     bar.classList.toggle('open', n > 0);
-    document.getElementById('selcount').textContent = n + (n === 1 ? ' document selected' : ' documents selected');
+    document.getElementById('selcount').textContent = n + ' selected';
     document.getElementById('selmake').textContent = 'Make ' + n + (n === 1 ? ' node →' : ' nodes →');
   }
-
   document.getElementById('selmake').addEventListener('click', function () {
     sendToBoard(Array.from(selected.values()));
     selected.clear();
@@ -281,37 +357,35 @@
     refreshSelBar();
   });
 
-  // ---- render index ----
+  // ---- render as an at-a-glance gallery ----
   function render(items) {
+    allItems = items || {};
     var list = document.getElementById('list');
-    var keys = Object.keys(items);
-    selected.clear(); refreshSelBar();
-    if (!keys.length) { list.innerHTML = '<div class="empty">No files yet. Drop one above.</div>'; return; }
-    keys.sort(function (a, b) { return (items[b].at || 0) - (items[a].at || 0); });
+    var keys = filterSortKeys(allItems);
+    if (!keys.length) { list.innerHTML = '<div class="empty">'+(state.q||state.tag?'Nothing matches.':'Nothing here yet — drop files anywhere, or use + Add files.')+'</div>'; return; }
     list.innerHTML = '';
     keys.forEach(function (k) {
-      var d = items[k];
-      var row = document.createElement('div'); row.className = 'file';
-      var sel = document.createElement('input'); sel.type = 'checkbox'; sel.className = 'sel'; sel.title = 'Select';
-      sel.addEventListener('change', function () {
-        if (sel.checked) selected.set(k, d); else selected.delete(k);
-        refreshSelBar();
-      });
-      row.appendChild(sel);
-      var ic = document.createElement('span'); ic.className = 'ic ' + typeClass(d.mime, d.name); ic.textContent = extOf(d.name, d.mime); row.appendChild(ic);
-      var body = document.createElement('div'); body.className = 'fbody';
-      var fn = document.createElement('div'); fn.className = 'fn';
-      var a = document.createElement('a'); a.href = d.link; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = d.name; fn.appendChild(a);
-      var fm = document.createElement('div'); fm.className = 'fm'; fm.textContent = fmtSize(d.size) + ' · ' + (d.by || 'anon');
-      body.appendChild(fn); body.appendChild(fm); row.appendChild(body);
-      var toNode = document.createElement('button'); toNode.className = 'tonode'; toNode.textContent = '→'; toNode.title = 'Make a Mind Map node from this document';
-      toNode.addEventListener('click', function () { sendToBoard([d]); });
-      row.appendChild(toNode);
-      var open = document.createElement('a'); open.className = 'open'; open.href = d.link; open.target = '_blank'; open.rel = 'noopener noreferrer'; open.textContent = 'Open'; row.appendChild(open);
-      var rm = document.createElement('button'); rm.className = 'rm'; rm.textContent = 'Remove';
-      rm.addEventListener('click', function () { if (docsRef) docsRef.child(k).remove(); dirty(); });
-      row.appendChild(rm);
-      list.appendChild(row);
+      var d = allItems[k];
+      var t=document.createElement('div'); t.className='tile';
+      var thumb=document.createElement('div'); thumb.className='thumb';
+      var label=function(){ var ft=document.createElement('div'); ft.className='ft'; ft.textContent=extOf(d.name,d.mime); thumb.appendChild(ft); };
+      if(isVisual(d) && d.fileId){ var img=document.createElement('img'); img.loading='lazy'; img.alt=d.name; img.referrerPolicy='no-referrer'; img.src=driveThumb(d.fileId); img.onerror=function(){ img.remove(); if(!thumb.querySelector('.ft')) label(); }; thumb.appendChild(img); } else { label(); }
+      var open=document.createElement('a'); open.className='open'; open.href=d.link; open.target='_blank'; open.rel='noopener noreferrer'; open.title=d.name; thumb.appendChild(open);
+      var sel=document.createElement('input'); sel.type='checkbox'; sel.className='sel'; sel.title='Select'; sel.checked=selected.has(k);
+      sel.addEventListener('click',function(e){ e.stopPropagation(); });
+      sel.addEventListener('change',function(){ if(sel.checked) selected.set(k,d); else selected.delete(k); refreshSelBar(); });
+      thumb.appendChild(sel);
+      var toNode=document.createElement('button'); toNode.className='tonode'; toNode.textContent='→'; toNode.title='Make a Mind Map node from this file';
+      toNode.addEventListener('click',function(e){ e.stopPropagation(); e.preventDefault(); sendToBoard([d]); });
+      thumb.appendChild(toNode);
+      var rm=document.createElement('button'); rm.className='rm'; rm.textContent='Remove'; rm.title='Remove from the archive index';
+      rm.addEventListener('click',function(e){ e.stopPropagation(); e.preventDefault(); if(docsRef) docsRef.child(k).remove(); dirty(); });
+      thumb.appendChild(rm);
+      t.appendChild(thumb);
+      var cap=document.createElement('div'); cap.className='cap'; cap.textContent=d.name; cap.title=d.name; t.appendChild(cap);
+      var fm=document.createElement('div'); fm.className='fm'; fm.textContent=fmtSize(d.size)+' · '+(d.by||'anon'); t.appendChild(fm);
+      t.appendChild(buildEngagement(docsRef.child(k), d));
+      list.appendChild(t);
     });
   }
 
@@ -319,7 +393,7 @@
   function fmtSize(n) { n = Number(n) || 0; if (n < 1024) return n + ' B'; if (n < 1048576) return (n/1024).toFixed(0) + ' KB'; if (n < 1073741824) return (n/1048576).toFixed(1) + ' MB'; return (n/1073741824).toFixed(2) + ' GB'; }
   function extOf(name, mime) { var m = (name||'').match(/\.([a-z0-9]{1,5})$/i); if (m) return m[1]; if (/pdf/.test(mime)) return 'pdf'; if (/video/.test(mime)) return 'vid'; if (/audio/.test(mime)) return 'aud'; if (/image/.test(mime)) return 'img'; return 'file'; }
   function typeClass(mime, name) { var s = (mime||'') + ' ' + (name||''); if (/video|\.mp4|\.mov|\.webm/i.test(s)) return 'vid'; if (/audio|\.mp3|\.wav|\.m4a/i.test(s)) return 'aud'; if (/image|\.jpg|\.jpeg|\.png|\.gif|\.webp/i.test(s)) return 'img'; return ''; }
-  function showNote(msg) { document.getElementById('note').textContent = msg; }
+  function showNote(msg) { var n=document.getElementById('note'); n.textContent=msg; n.classList.add('on'); clearTimeout(n._t); n._t=setTimeout(function(){ n.classList.remove('on'); }, 8000); }
 
   // ---- collect files, recursing into dropped folders ----
   // A plain drop only exposes dataTransfer.files, which does NOT descend into
@@ -357,13 +431,15 @@
     return Promise.all(entries.map(walk)).then(function () { return files; });
   }
 
-  // ---- dropzone ----
+  // ---- silent dropzone: the whole body accepts files or a folder (no prompt) ----
   var dz = document.getElementById('dz'), input = document.getElementById('file-input');
   document.getElementById('choose').addEventListener('click', function () { input.click(); });
   input.addEventListener('change', function () { handleFiles(input.files); input.value = ''; });
-  ['dragenter','dragover'].forEach(function(ev){ dz.addEventListener(ev, function(e){ e.preventDefault(); dz.classList.add('drag'); }); });
-  ['dragleave','drop'].forEach(function(ev){ dz.addEventListener(ev, function(e){ e.preventDefault(); dz.classList.remove('drag'); }); });
-  dz.addEventListener('drop', function (e) { collectFiles(e.dataTransfer).then(function (files) { if (files.length) handleFiles(files); }); });
+  var depth=0;
+  dz.addEventListener('dragenter', function(e){ e.preventDefault(); depth++; dz.classList.add('drag'); });
+  dz.addEventListener('dragover', function(e){ e.preventDefault(); });
+  dz.addEventListener('dragleave', function(e){ e.preventDefault(); if(--depth<=0){ depth=0; dz.classList.remove('drag'); } });
+  dz.addEventListener('drop', function (e) { e.preventDefault(); depth=0; dz.classList.remove('drag'); collectFiles(e.dataTransfer).then(function (files) { if (files.length) handleFiles(files); }); });
 
   // ---- socket ----
   var HOST = location.origin, dt;
