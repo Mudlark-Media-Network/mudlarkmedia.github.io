@@ -175,8 +175,9 @@
       <div class="panel">
         <div class="panel-head"><h2>Archive</h2><span class="sub">general</span></div>
         <div class="dz" id="dash-dz">
-          <p>Drop files here, or <span class="pick" id="dash-pick">choose files</span></p>
+          <p>Drop files or a folder here, or <span class="pick" id="dash-pick">choose files</span> · <span class="pick" id="dash-pick-folder">choose folder</span></p>
           <input type="file" id="dash-file" multiple hidden>
+          <input type="file" id="dash-folder" webkitdirectory directory multiple hidden>
         </div>
         <div id="dash-uploads"></div>
         <div class="panel-body" id="dash-docs"></div>
@@ -207,8 +208,9 @@
       <div class="panel">
         <div class="panel-head"><h2>Documents</h2><button class="btn-s" id="ov-open-archive">Open Archive →</button></div>
         <div class="dz" id="ov-dz">
-          <p>Drop files here, or <span class="pick" id="ov-pick">choose files</span></p>
+          <p>Drop files or a folder here, or <span class="pick" id="ov-pick">choose files</span> · <span class="pick" id="ov-pick-folder">choose folder</span></p>
           <input type="file" id="ov-file" multiple hidden>
+          <input type="file" id="ov-folder" webkitdirectory directory multiple hidden>
         </div>
         <div id="ov-uploads"></div>
         <div class="panel-body" id="ov-docs-list"></div>
@@ -489,17 +491,52 @@
     });
   }
 
-  function wireDropzone(dzId, pickId, inputId, uploadsId, getPid){
+  // Collect files, recursing into a dropped folder. A plain drop only exposes
+  // dataTransfer.files, which does NOT descend into directories; reading the
+  // items as filesystem entries and walking them does. webkitGetAsEntry() must
+  // run synchronously inside the drop handler, so grab every entry first, then
+  // recurse. The <input webkitdirectory> path already yields a flat FileList.
+  function collectFiles(dataTransfer){
+    var items=dataTransfer.items;
+    if(!items || !items.length || typeof items[0].webkitGetAsEntry!=='function'){
+      return Promise.resolve(Array.prototype.slice.call(dataTransfer.files||[]));
+    }
+    var entries=[];
+    for(var i=0;i<items.length;i++){ var en=items[i].webkitGetAsEntry(); if(en) entries.push(en); }
+    var files=[];
+    function walk(entry){
+      return new Promise(function(resolve){
+        if(entry.isFile){ entry.file(function(f){ files.push(f); resolve(); }, function(){ resolve(); }); }
+        else if(entry.isDirectory){
+          var reader=entry.createReader(), acc=[];
+          (function readBatch(){
+            reader.readEntries(function(batch){
+              if(!batch.length){ Promise.all(acc.map(walk)).then(resolve); }
+              else { acc=acc.concat(Array.prototype.slice.call(batch)); readBatch(); }
+            }, function(){ resolve(); });
+          })();
+        } else { resolve(); }
+      });
+    }
+    return Promise.all(entries.map(walk)).then(function(){ return files; });
+  }
+
+  function wireDropzone(dzId, pickId, inputId, uploadsId, getPid, folderPickId, folderInputId){
     var dz=document.getElementById(dzId), pick=document.getElementById(pickId),
-        input=document.getElementById(inputId), uploads=document.getElementById(uploadsId);
+        input=document.getElementById(inputId), uploads=document.getElementById(uploadsId),
+        folderPick=document.getElementById(folderPickId), folderInput=document.getElementById(folderInputId);
     pick.addEventListener('click', function(){ input.click(); });
     input.addEventListener('change', function(){ uploadFiles(input.files, getPid(), uploads); input.value=''; });
+    if(folderPick && folderInput){
+      folderPick.addEventListener('click', function(){ folderInput.click(); });
+      folderInput.addEventListener('change', function(){ uploadFiles(folderInput.files, getPid(), uploads); folderInput.value=''; });
+    }
     ['dragenter','dragover'].forEach(function(ev){ dz.addEventListener(ev, function(e){ e.preventDefault(); dz.classList.add('drag'); }); });
     ['dragleave','drop'].forEach(function(ev){ dz.addEventListener(ev, function(e){ e.preventDefault(); dz.classList.remove('drag'); }); });
-    dz.addEventListener('drop', function(e){ uploadFiles(e.dataTransfer.files, getPid(), uploads); });
+    dz.addEventListener('drop', function(e){ collectFiles(e.dataTransfer).then(function(files){ if(files.length) uploadFiles(files, getPid(), uploads); }); });
   }
-  wireDropzone('dash-dz','dash-pick','dash-file','dash-uploads', function(){ return GENERAL; });
-  wireDropzone('ov-dz','ov-pick','ov-file','ov-uploads', function(){ return projectId; });
+  wireDropzone('dash-dz','dash-pick','dash-file','dash-uploads', function(){ return GENERAL; }, 'dash-pick-folder','dash-folder');
+  wireDropzone('ov-dz','ov-pick','ov-file','ov-uploads', function(){ return projectId; }, 'ov-pick-folder','ov-folder');
 
   wireCardRow('dash-cards','dash-node-note', function(){ return GENERAL; });
   wireCardRow('ov-cards','ov-node-note', function(){ return projectId; });

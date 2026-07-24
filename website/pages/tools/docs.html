@@ -89,10 +89,12 @@
 
   <div class="wrap">
     <div class="dropzone" id="dz">
-      <p>Drop files here, or</p>
+      <p>Drop files or a folder here, or</p>
       <button class="choose" id="choose">Choose files</button>
+      <button class="choose" id="choose-folder">Choose folder</button>
       <input type="file" id="file-input" multiple hidden>
-      <p class="hint">Any file — PDF to music video. Stored in Google Drive, shared by link.</p>
+      <input type="file" id="folder-input" webkitdirectory directory multiple hidden>
+      <p class="hint">Any file — PDF to music video. Drop a whole folder and every file inside uploads. Stored in Google Drive, shared by link.</p>
     </div>
     <div class="uploads" id="uploads"></div>
     <div class="selbar" id="selbar">
@@ -315,13 +317,53 @@
   function typeClass(mime, name) { var s = (mime||'') + ' ' + (name||''); if (/video|\.mp4|\.mov|\.webm/i.test(s)) return 'vid'; if (/audio|\.mp3|\.wav|\.m4a/i.test(s)) return 'aud'; if (/image|\.jpg|\.jpeg|\.png|\.gif|\.webp/i.test(s)) return 'img'; return ''; }
   function showNote(msg) { document.getElementById('note').textContent = msg; }
 
+  // ---- collect files, recursing into dropped folders ----
+  // A plain drop only exposes dataTransfer.files, which does NOT descend into
+  // directories. To accept a dropped folder we read dataTransfer.items as file-
+  // system entries and walk them. webkitGetAsEntry() must be called
+  // synchronously inside the drop handler, so grab every entry first, then
+  // recurse. The folder <input webkitdirectory> path already yields a flat
+  // FileList (each file carrying webkitRelativePath), so it needs no walking.
+  function collectFiles(dataTransfer) {
+    var items = dataTransfer.items;
+    if (!items || !items.length || typeof items[0].webkitGetAsEntry !== 'function') {
+      return Promise.resolve(Array.prototype.slice.call(dataTransfer.files || []));
+    }
+    var entries = [];
+    for (var i = 0; i < items.length; i++) {
+      var en = items[i].webkitGetAsEntry();
+      if (en) entries.push(en);
+    }
+    var files = [];
+    function walk(entry) {
+      return new Promise(function (resolve) {
+        if (entry.isFile) {
+          entry.file(function (f) { files.push(f); resolve(); }, function () { resolve(); });
+        } else if (entry.isDirectory) {
+          var reader = entry.createReader(), acc = [];
+          (function readBatch() {
+            // readEntries returns in chunks; keep calling until it returns empty.
+            reader.readEntries(function (batch) {
+              if (!batch.length) { Promise.all(acc.map(walk)).then(resolve); }
+              else { acc = acc.concat(Array.prototype.slice.call(batch)); readBatch(); }
+            }, function () { resolve(); });
+          })();
+        } else { resolve(); }
+      });
+    }
+    return Promise.all(entries.map(walk)).then(function () { return files; });
+  }
+
   // ---- dropzone ----
-  var dz = document.getElementById('dz'), input = document.getElementById('file-input');
+  var dz = document.getElementById('dz'), input = document.getElementById('file-input'),
+      folderInput = document.getElementById('folder-input');
   document.getElementById('choose').addEventListener('click', function () { input.click(); });
+  document.getElementById('choose-folder').addEventListener('click', function () { folderInput.click(); });
   input.addEventListener('change', function () { handleFiles(input.files); input.value = ''; });
+  folderInput.addEventListener('change', function () { handleFiles(folderInput.files); folderInput.value = ''; });
   ['dragenter','dragover'].forEach(function(ev){ dz.addEventListener(ev, function(e){ e.preventDefault(); dz.classList.add('drag'); }); });
   ['dragleave','drop'].forEach(function(ev){ dz.addEventListener(ev, function(e){ e.preventDefault(); dz.classList.remove('drag'); }); });
-  dz.addEventListener('drop', function (e) { handleFiles(e.dataTransfer.files); });
+  dz.addEventListener('drop', function (e) { collectFiles(e.dataTransfer).then(function (files) { if (files.length) handleFiles(files); }); });
 
   // ---- socket ----
   var HOST = location.origin, dt;
