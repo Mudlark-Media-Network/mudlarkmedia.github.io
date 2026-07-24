@@ -25,152 +25,175 @@
 
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  /* Inherit the site's palette, fonts, and saved-theme overrides from site.css;
-     remap the hub's local surface names onto those tokens so the Workspace Hub
-     reads as part of the site, not as the Mind Map it was cloned from. */
+  /* Match home.html's design language (via site.css): SHARP corners — no border
+     radius except circles — Michroma headers, Azeret Mono kickers/labels, Public
+     Sans body, thin 1px rules, figures on --bg-surf. The hub is part of the site,
+     so it looks like the site's home page, not like the Mind Map it grew out of. */
   :root {
     --accent: var(--gold);
-    --bar:   color-mix(in srgb, var(--bg) 92%, var(--c-9) 8%);
-    --panel: color-mix(in srgb, var(--bg) 94%, var(--c-9) 6%);
-    --card:  color-mix(in srgb, var(--bg) 88%, var(--c-9) 12%);
+    --bar:   color-mix(in srgb, var(--bg) 90%, var(--c-9) 10%);
+    --panel: color-mix(in srgb, var(--bg) 95%, var(--c-9) 5%);
+    --card:  var(--bg-surf);
     --line:      var(--rule);
-    --gold-line: color-mix(in srgb, var(--gold) 50%, transparent);
+    --gold-line: color-mix(in srgb, var(--gold) 55%, transparent);
     --green: var(--c-6); --red: var(--rust);
-    --sans:  var(--serif-b);
-    /* --bg, --ink, --ink-soft, --ink-mute, --gold, --mono come from site.css */
   }
   html,body{height:100%;background:var(--bg);color:var(--ink);font-family:var(--serif-b);}
   body{display:flex;flex-direction:column;overflow:hidden;}
+  h1,h2,h3,h4{font-family:var(--serif-d);font-weight:500;letter-spacing:-.015em;color:var(--ink);}
 
-  .topbar{flex:0 0 auto;display:flex;align-items:center;gap:16px;height:52px;padding:0 16px;background:var(--bar);border-bottom:1px solid var(--line);}
-  .home-link{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-mute);text-decoration:none;padding:6px 10px;border:1px solid var(--line);border-radius:3px;white-space:nowrap;transition:color .15s,border-color .15s;}
+  /* top bar */
+  .topbar{flex:0 0 auto;display:flex;align-items:center;gap:16px;height:54px;padding:0 18px;background:var(--bar);border-bottom:1px solid var(--line);}
+  .home-link{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-mute);text-decoration:none;padding:6px 11px;border:1px solid var(--line);white-space:nowrap;transition:color .15s,border-color .15s;}
   .home-link:hover{color:var(--ink);border-color:var(--gold-line);}
-  .crumbs{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;min-width:0;}
-  .crumbs .sep{color:var(--ink-mute);font-weight:400;}
-  .crumbs .back{color:var(--ink-soft);cursor:pointer;text-decoration:none;}
+  .crumbs{display:flex;align-items:baseline;gap:9px;min-width:0;font-family:var(--serif-d);font-weight:500;font-size:17px;letter-spacing:-.01em;}
+  .crumbs .sep{color:var(--ink-mute);}
+  .crumbs .back{color:var(--ink-soft);cursor:pointer;font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;}
   .crumbs .back:hover{color:var(--gold);}
   .crumbs .cur{color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 
-  .tabs{display:none;gap:4px;margin-left:8px;}
+  .tabs{display:none;gap:2px;margin-left:6px;}
   .tabs.show{display:flex;}
-  .tab{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);background:transparent;border:1px solid transparent;border-radius:3px;padding:7px 14px;cursor:pointer;transition:color .15s,background .15s,border-color .15s;}
+  .tab{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);background:transparent;border:1px solid transparent;padding:7px 13px;cursor:pointer;transition:color .15s,background .15s;}
   .tab:hover{color:var(--ink);}
-  .tab.active{color:var(--bg);background:var(--gold);border-color:var(--gold);}
+  .tab.active{color:var(--bg);background:var(--gold);}
   .status{margin-left:auto;display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-mute);}
   .status .dot{width:7px;height:7px;border-radius:50%;background:var(--ink-mute);transition:background .2s;}
   .status .dot.ready{background:var(--green);}
   .status .dot.dirty{background:var(--gold);box-shadow:0 0 8px var(--gold);}
 
-  /* ===== shared panel scaffolding ===== */
-  .sheet{flex:1 1 auto;overflow:auto;padding:24px;display:none;}
+  /* layout */
+  .sheet{flex:1 1 auto;overflow:auto;padding:26px;display:none;}
   .sheet.show{display:block;}
-  .grid{max-width:1150px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:20px;}
-  .glance{grid-column:1 / -1;display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
-  .stat{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px 20px;}
-  .stat .num{font-size:34px;font-weight:600;letter-spacing:-.02em;line-height:1;}
-  .stat .lbl{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);margin-top:8px;}
-  .panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;display:flex;flex-direction:column;min-height:240px;}
+  .grid{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:22px;}
+  .glance{grid-column:1 / -1;display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+  .stat{background:var(--panel);border:1px solid var(--line);padding:20px 22px;}
+  .stat .num{font-family:var(--serif-d);font-weight:500;font-size:38px;letter-spacing:-.02em;line-height:1;color:var(--ink);}
+  .stat .lbl{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);margin-top:10px;}
+
+  /* widget (panel) */
+  .panel{position:relative;background:var(--panel);border:1px solid var(--line);display:flex;flex-direction:column;min-height:260px;}
   .panel.wide{grid-column:1 / -1;min-height:0;}
-  .panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 18px;border-bottom:1px solid var(--line);}
-  .panel-head h2{font-size:15px;font-weight:600;}
-  .panel-head .sub{font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-mute);}
-  .btn-s{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);background:transparent;border:1px solid var(--gold-line);border-radius:3px;padding:6px 12px;cursor:pointer;transition:background .15s,color .15s;text-decoration:none;white-space:nowrap;}
+  .panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:15px 16px;border-bottom:1px solid var(--line);min-height:54px;}
+  .panel-head h2{font-size:15px;letter-spacing:-.005em;}
+  .panel-head .sub{font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-mute);}
+  .wactions{display:flex;align-items:center;gap:6px;}
+  .btn-s{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);background:transparent;border:1px solid var(--gold-line);padding:7px 11px;cursor:pointer;transition:background .15s,color .15s;text-decoration:none;white-space:nowrap;}
   .btn-s:hover{background:var(--gold);color:var(--bg);}
-  .panel-body{flex:1 1 auto;overflow:auto;padding:10px;}
-  .empty{color:var(--ink-mute);font-style:italic;font-size:13px;padding:16px 6px;}
+  .hbtn{font-family:var(--mono);font-size:14px;line-height:1;color:var(--ink-soft);background:transparent;border:1px solid var(--line);width:30px;height:28px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:color .15s,border-color .15s,background .15s;}
+  .hbtn:hover{color:var(--gold);border-color:var(--gold-line);}
+  .hbtn.on{color:var(--bg);background:var(--gold);border-color:var(--gold);}
+  .panel-body{flex:1 1 auto;overflow:auto;}
+  .empty{color:var(--ink-mute);font-style:italic;font-size:13px;padding:20px 16px;}
 
-  /* rows */
-  .row{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;padding:11px 12px;border-radius:6px;transition:background .12s;}
-  .row.click{cursor:pointer;}
-  .row.click:hover{background:rgba(255,255,255,.04);}
-  .row .body{flex:1 1 auto;min-width:0;}
-  .row .t{font-size:14px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .row .m{font-family:var(--mono);font-size:10.5px;color:var(--ink-mute);margin-top:2px;}
-  .row .go{font-size:18px;color:var(--ink-mute);}
-  .row.click:hover .go{color:var(--gold);}
-  .row .ic{font-family:var(--mono);font-size:8px;letter-spacing:.06em;color:var(--bg);background:var(--ink-soft);border-radius:2px;padding:3px 5px;flex:0 0 auto;text-transform:uppercase;}
-  .row .ic.vid{background:var(--gold);} .row .ic.aud{background:var(--green);} .row .ic.img{background:#7a9ec0;}
-  .row a.t{text-decoration:none;} .row a.t:hover{color:var(--gold);}
-
-  /* documents → mind map */
-  .row .sel{appearance:none;width:15px;height:15px;border:1px solid var(--ink-mute);border-radius:3px;cursor:pointer;flex:0 0 auto;position:relative;}
-  .row .sel:checked{background:var(--gold);border-color:var(--gold);}
-  .row .sel:checked::after{content:'✓';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--bg);font-size:10px;}
-  .row .tonode{font-family:var(--mono);font-size:13px;line-height:1;color:var(--ink-mute);background:none;border:1px solid transparent;border-radius:3px;padding:4px 7px;cursor:pointer;flex:0 0 auto;transition:color .12s,border-color .12s;}
-  .row .tonode:hover{color:var(--gold);border-color:var(--gold-line);}
-  .selbar{display:none;align-items:center;justify-content:space-between;gap:10px;margin:2px 2px 8px;padding:8px 10px;background:var(--card);border:1px solid var(--gold-line);border-radius:5px;}
-  .selbar.open{display:flex;}
-  .selbar .sc{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);}
-  .sentnote{display:none;margin:2px 2px 8px;padding:8px 10px;font-family:var(--mono);font-size:10px;letter-spacing:.06em;color:var(--green);background:var(--card);border:1px solid var(--line);border-radius:5px;}
-  .sentnote.open{display:block;}
-  .sentnote a{color:var(--gold);cursor:pointer;text-decoration:underline;}
-  .cardrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:2px 2px 4px;padding:10px;}
-  .cardrow .cl{font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-mute);}
-  .cards{display:flex;gap:6px;flex-wrap:wrap;}
-  .cards button{font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);background:transparent;border:1px solid var(--line);border-radius:3px;padding:5px 9px;cursor:pointer;transition:color .12s,border-color .12s;}
-  .cards button:hover{color:var(--gold);border-color:var(--gold-line);}
-
-  /* to-do (shared, structured) */
-  .todo{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:6px;transition:background .12s;flex-wrap:wrap;}
-  .todo:hover{background:rgba(255,255,255,.03);}
-  .todo .cb{appearance:none;width:16px;height:16px;border:1px solid var(--ink-mute);border-radius:3px;cursor:pointer;flex:0 0 auto;position:relative;margin-top:2px;}
-  .todo .cb:checked{background:var(--gold);border-color:var(--gold);}
-  .todo .cb:checked::after{content:'✓';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--bg);font-size:11px;}
-  .todo .body{flex:1 1 200px;min-width:0;}
-  .todo .tt{font-size:14px;color:var(--ink);}
-  .todo.done .tt{color:var(--ink-mute);text-decoration:line-through;}
-  .todo .dsc{font-size:12.5px;color:var(--ink-soft);margin-top:2px;}
-  .todo .x{font-family:var(--mono);font-size:9px;color:var(--ink-mute);background:none;border:none;cursor:pointer;opacity:0;transition:opacity .12s,color .12s;flex:0 0 auto;}
-  .todo:hover .x{opacity:1;} .todo .x:hover{color:var(--red);}
-  .todoform{display:flex;flex-direction:column;gap:6px;padding:10px;border-top:1px solid var(--line);}
-  .todoform input{background:var(--bg);border:1px solid var(--line);border-radius:5px;color:var(--ink);padding:8px 10px;font-size:13px;font-family:var(--serif-b);outline:none;}
-  .todoform input:focus{border-color:var(--gold-line);}
-  .todoform .fr{display:flex;gap:6px;}
-  .todoform .fr input{flex:1;}
-  .todoform button{background:var(--gold);color:var(--bg);border:none;border-radius:5px;padding:0 16px;font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;white-space:nowrap;}
-
-  /* search / sort / filter controls */
-  .controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 10px;border-bottom:1px solid var(--line);}
-  .controls .search{flex:1 1 130px;min-width:110px;background:var(--bg);border:1px solid var(--line);border-radius:5px;color:var(--ink);padding:7px 10px;font-size:12.5px;font-family:var(--serif-b);outline:none;}
-  .controls .search:focus{border-color:var(--gold-line);}
-  .controls select{background:var(--bg);border:1px solid var(--line);border-radius:5px;color:var(--ink-soft);padding:7px 8px;font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;outline:none;}
-  .fchip{display:none;align-items:center;gap:6px;font-family:var(--mono);font-size:10px;color:var(--gold);background:var(--card);border:1px solid var(--gold-line);border-radius:20px;padding:3px 6px 3px 10px;}
+  /* reveal bar: search + sort, hidden until its header button is toggled */
+  .wsearch{display:none;gap:8px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--bg) 55%,transparent);}
+  .wsearch.open{display:flex;}
+  .wsearch input[type=search]{flex:1 1 auto;min-width:0;background:var(--bg);border:1px solid var(--line);color:var(--ink);padding:7px 10px;font-size:12.5px;font-family:var(--serif-b);outline:none;}
+  .wsearch input[type=search]:focus{border-color:var(--gold-line);}
+  .wsearch select{background:var(--bg);border:1px solid var(--line);color:var(--ink-soft);padding:7px 6px;font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;outline:none;}
+  .fchip{display:none;align-items:center;gap:5px;font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold-line);padding:4px 4px 4px 8px;white-space:nowrap;}
   .fchip.on{display:inline-flex;}
-  .fchip button{background:none;border:none;color:var(--ink-mute);cursor:pointer;font-size:13px;line-height:1;padding:0;}
+  .fchip button{background:none;border:none;color:var(--ink-mute);cursor:pointer;font-size:13px;line-height:1;padding:0 2px;}
   .fchip button:hover{color:var(--red);}
 
-  /* engagement: likes + tags (anyone can add) */
-  .eng{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:7px;width:100%;}
-  .like{display:inline-flex;align-items:center;gap:5px;background:none;border:1px solid var(--line);border-radius:20px;padding:3px 9px;cursor:pointer;color:var(--ink-mute);font-family:var(--mono);font-size:10px;transition:color .12s,border-color .12s;}
-  .like:hover{color:var(--gold);border-color:var(--gold-line);}
-  .like.on{color:var(--gold);border-color:var(--gold-line);}
-  .like .heart{font-size:11px;line-height:1;}
-  .tag{font-family:var(--mono);font-size:9.5px;letter-spacing:.03em;color:var(--ink-soft);background:var(--card);border:1px solid var(--line);border-radius:20px;padding:3px 8px;cursor:pointer;transition:color .12s,border-color .12s;}
-  .tag:hover{color:var(--gold);border-color:var(--gold-line);}
-  .addtag{font-family:var(--mono);font-size:10px;color:var(--ink-mute);background:none;border:1px dashed var(--line);border-radius:20px;padding:3px 9px;cursor:pointer;transition:color .12s,border-color .12s;}
-  .addtag:hover{color:var(--gold);border-color:var(--gold-line);}
-  .tagin{width:96px;background:var(--bg);border:1px solid var(--gold-line);border-radius:20px;color:var(--ink);padding:3px 9px;font-family:var(--mono);font-size:10px;outline:none;}
+  /* rule-separated rows (no rounded cards) */
+  .list{display:flex;flex-direction:column;}
+  .row{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;padding:13px 16px;border-bottom:1px solid var(--line);transition:background .12s;}
+  .row:last-child{border-bottom:none;}
+  .row.click{cursor:pointer;}
+  .row.click:hover{background:color-mix(in srgb,var(--c-9) 4%,transparent);}
+  .row .body{flex:1 1 auto;min-width:0;}
+  .row .t{font-family:var(--serif-d);font-weight:500;font-size:15px;letter-spacing:-.005em;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color .12s;}
+  .row.click:hover .t{color:var(--gold);}
+  .row .m{font-family:var(--mono);font-size:10px;letter-spacing:.03em;color:var(--ink-mute);margin-top:4px;}
+  .row .go{font-family:var(--mono);font-size:14px;color:var(--ink-mute);}
+  .row.click:hover .go{color:var(--gold);}
+  .row a.t{text-decoration:none;} .row a.t:hover{color:var(--gold);}
 
-  /* upload */
-  .dz{border:1.5px dashed var(--line);border-radius:6px;padding:16px;text-align:center;margin:10px;transition:border-color .15s,background .15s;}
-  .dz.drag{border-color:var(--gold);background:rgba(192,131,94,.06);}
-  .dz p{font-size:12.5px;color:var(--ink-soft);}
-  .dz .pick{color:var(--gold);cursor:pointer;text-decoration:underline;}
-  .up{position:relative;overflow:hidden;background:var(--card);border:1px solid var(--line);border-radius:5px;padding:8px 11px;margin:0 10px 8px;}
-  .up .un{font-size:12.5px;} .up .us{font-family:var(--mono);font-size:9.5px;color:var(--ink-mute);margin-top:2px;}
+  /* shared checkbox / to-node control */
+  .cb,.sel{appearance:none;width:15px;height:15px;border:1px solid var(--ink-mute);cursor:pointer;flex:0 0 auto;position:relative;background:transparent;}
+  .cb:checked,.sel:checked{background:var(--gold);border-color:var(--gold);}
+  .cb:checked::after,.sel:checked::after{content:'✓';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--bg);font-size:10px;}
+  .tonode{font-family:var(--mono);font-size:13px;line-height:1;color:var(--ink-mute);background:none;border:1px solid transparent;padding:4px 7px;cursor:pointer;flex:0 0 auto;transition:color .12s,border-color .12s;}
+  .tonode:hover{color:var(--gold);border-color:var(--gold-line);}
+
+  /* to-do / tasks rows */
+  .todo{align-items:flex-start;}
+  .todo .cb{margin-top:3px;}
+  .todo .tt{font-family:var(--serif-d);font-weight:500;font-size:14.5px;letter-spacing:-.005em;color:var(--ink);}
+  .todo.done .tt{color:var(--ink-mute);text-decoration:line-through;}
+  .todo .dsc{font-family:var(--serif-b);font-size:12.5px;color:var(--ink-soft);margin-top:3px;}
+  .todo .x{font-family:var(--mono);font-size:11px;color:var(--ink-mute);background:none;border:none;cursor:pointer;opacity:0;transition:opacity .12s,color .12s;flex:0 0 auto;}
+  .todo:hover .x{opacity:1;} .todo .x:hover{color:var(--red);}
+
+  /* selection bar + confirmation note (archive → nodes) */
+  .selbar{display:none;align-items:center;justify-content:space-between;gap:10px;padding:9px 16px;border-bottom:1px solid var(--gold-line);background:color-mix(in srgb,var(--gold) 8%,transparent);}
+  .selbar.open{display:flex;}
+  .selbar .sc{font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);}
+  .sentnote{display:none;padding:9px 16px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:10px;letter-spacing:.05em;color:var(--green);}
+  .sentnote.open{display:block;}
+  .sentnote a{color:var(--gold);cursor:pointer;text-decoration:underline;}
+
+  /* mind map "new node" card row */
+  .cardrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:16px;}
+  .cardrow .cl{font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-mute);}
+  .cards{display:flex;gap:6px;flex-wrap:wrap;}
+  .cards button{font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);background:transparent;border:1px solid var(--line);padding:6px 10px;cursor:pointer;transition:color .12s,border-color .12s;}
+  .cards button:hover{color:var(--gold);border-color:var(--gold-line);}
+
+  /* engagement: likes + tags — minimal, no pills */
+  .eng{display:flex;align-items:center;gap:11px;flex-wrap:wrap;width:100%;margin-top:3px;}
+  .like{display:inline-flex;align-items:center;gap:5px;background:none;border:none;padding:0;cursor:pointer;color:var(--ink-mute);font-family:var(--mono);font-size:10.5px;letter-spacing:.04em;transition:color .12s;}
+  .like:hover,.like.on{color:var(--gold);}
+  .like .heart{font-size:12px;line-height:1;}
+  .tag{font-family:var(--mono);font-size:10px;letter-spacing:.03em;color:var(--ink-soft);background:none;border:none;padding:0;cursor:pointer;transition:color .12s;}
+  .tag:hover{color:var(--gold);}
+  .addtag{font-family:var(--mono);font-size:10px;letter-spacing:.05em;color:var(--ink-mute);background:none;border:none;padding:0;cursor:pointer;transition:color .12s;}
+  .addtag:hover{color:var(--gold);}
+  .tagin{width:100px;background:var(--bg);border:1px solid var(--gold-line);color:var(--ink);padding:2px 6px;font-family:var(--mono);font-size:10px;outline:none;}
+
+  /* archive gallery — at-a-glance */
+  .gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:16px;padding:16px;}
+  .gallery .empty{grid-column:1 / -1;}
+  .tile{display:flex;flex-direction:column;min-width:0;}
+  .tile .thumb{position:relative;aspect-ratio:1 / 1;background:var(--bg-surf);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;overflow:hidden;}
+  .tile .thumb img{width:100%;height:100%;object-fit:cover;display:block;}
+  .tile .thumb .ft{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);}
+  .tile a.open{position:absolute;inset:0;z-index:1;}
+  .tile .sel{position:absolute;top:7px;left:7px;z-index:2;background:rgba(19,18,16,.72);}
+  .tile .tonode{position:absolute;top:5px;right:5px;z-index:2;background:rgba(19,18,16,.72);color:var(--ink-soft);opacity:0;transition:opacity .12s,color .12s;}
+  .tile:hover .tonode{opacity:1;}
+  .tile .cap{font-family:var(--serif-b);font-size:11.5px;color:var(--ink-soft);margin-top:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .tile .eng{margin-top:6px;}
+
+  /* popover — add task (widget stays clean until opened) */
+  .pop{position:absolute;top:54px;right:14px;z-index:60;width:min(324px,calc(100% - 28px));background:var(--panel);border:1px solid var(--line);box-shadow:0 16px 44px rgba(0,0,0,.55);padding:14px;display:none;flex-direction:column;gap:9px;}
+  .pop.open{display:flex;}
+  .pop .ph{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-mute);}
+  .pop input,.pop textarea{background:var(--bg);border:1px solid var(--line);color:var(--ink);padding:8px 10px;font-size:13px;font-family:var(--serif-b);outline:none;width:100%;resize:vertical;}
+  .pop input:focus,.pop textarea:focus{border-color:var(--gold-line);}
+  .pop .prow{display:flex;gap:8px;justify-content:flex-end;}
+  .pop .prow button{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;padding:8px 14px;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--ink-soft);}
+  .pop .prow button.primary{background:var(--gold);color:var(--bg);border-color:var(--gold);}
+
+  /* upload progress */
+  .up{position:relative;overflow:hidden;background:var(--bg-surf);border:1px solid var(--line);padding:9px 12px;margin:10px 16px 0;}
+  .up .un{font-size:12.5px;} .up .us{font-family:var(--mono);font-size:9.5px;color:var(--ink-mute);margin-top:3px;}
   .up.err{border-color:var(--red);} .up.err .us{color:var(--red);}
   .up .ubar{position:absolute;left:0;bottom:0;height:2px;background:var(--gold);width:0;transition:width .2s;}
 
-  /* board card */
-  .boardcard{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:14px;margin:10px;}
-  .boardcard .bt{flex:1 1 auto;} .boardcard .bt .t{font-size:14px;} .boardcard .bt .m{font-family:var(--mono);font-size:10.5px;color:var(--ink-mute);margin-top:3px;}
+  /* board card (overview) + drop hint */
+  .boardcard{display:flex;align-items:center;gap:14px;background:var(--bg-surf);border:1px solid var(--line);padding:16px;margin:16px;}
+  .boardcard .bt{flex:1 1 auto;} .boardcard .bt .t{font-family:var(--serif-d);font-weight:500;font-size:15px;} .boardcard .bt .m{font-family:var(--mono);font-size:10px;color:var(--ink-mute);margin-top:4px;}
+  .droppable.drag{outline:2px dashed var(--gold-line);outline-offset:-6px;}
 
   .stage{flex:1 1 auto;position:relative;display:none;}
   .stage.show{display:block;}
   .node-frame{position:absolute;inset:0;width:100%;height:100%;border:none;background:var(--bg);}
 
   @media (max-width:900px){ .grid{grid-template-columns:1fr;} .glance{grid-template-columns:1fr 1fr;} }
-  @media (max-width:640px){ .topbar{gap:10px;padding:0 10px;} .glance{grid-template-columns:1fr;} .tab{padding:7px 10px;} }
+  @media (max-width:640px){ .topbar{gap:10px;padding:0 12px;} .glance{grid-template-columns:1fr;} .tab{padding:7px 10px;} }
 </style>
 </head>
 <body>
@@ -192,36 +215,53 @@
     <div class="grid">
       <div class="glance">
         <div class="stat"><div class="num" id="stat-projects">0</div><div class="lbl">Projects</div></div>
-        <div class="stat"><div class="num" id="stat-tasks">0</div><div class="lbl">Open tasks</div></div>
-        <div class="stat"><div class="num" id="stat-todos">0</div><div class="lbl">To-do open</div></div>
+        <div class="stat"><div class="num" id="stat-todos">0</div><div class="lbl">Open tasks</div></div>
+        <div class="stat"><div class="num" id="stat-tasks">0</div><div class="lbl">In projects</div></div>
       </div>
 
       <div class="panel">
-        <div class="panel-head"><h2>Projects</h2><button class="btn-s" id="new-project">+ New project</button></div>
-        <div class="panel-body" id="projects-list"></div>
-      </div>
-
-      <div class="panel">
-        <div class="panel-head"><h2>To-Do</h2><span class="sub">shared · not by project</span></div>
-        <div class="panel-body" id="todo-list"></div>
-        <form class="todoform" id="todo-form">
-          <input id="todo-title" placeholder="What needs doing?" autocomplete="off">
-          <input id="todo-desc" placeholder="Details (optional)" autocomplete="off">
-          <div class="fr">
-            <input id="todo-tags" placeholder="tags, space-separated" autocomplete="off">
-            <button type="submit">Add</button>
+        <div class="panel-head">
+          <h2>Projects</h2>
+          <div class="wactions">
+            <button class="hbtn" data-search="projects" title="Search projects">⌕</button>
+            <button class="btn-s" id="new-project">+ New</button>
           </div>
-        </form>
+        </div>
+        <div class="wsearch" id="search-projects"></div>
+        <div class="panel-body"><div class="list" id="projects-list"></div></div>
       </div>
 
       <div class="panel">
-        <div class="panel-head"><h2>Archive</h2><span class="sub">general</span></div>
-        <div class="dz" id="dash-dz">
-          <p>Drop files here, or <span class="pick" id="dash-pick">choose files</span></p>
-          <input type="file" id="dash-file" multiple hidden>
+        <div class="panel-head">
+          <h2>Tasks</h2>
+          <div class="wactions">
+            <button class="hbtn" data-search="todo" title="Search tasks">⌕</button>
+            <button class="hbtn" id="task-add-btn" title="Add a task">+</button>
+          </div>
         </div>
+        <div class="wsearch" id="search-todo"></div>
+        <div class="pop" id="task-pop">
+          <div class="ph">New task</div>
+          <input id="todo-title" placeholder="What needs doing?" autocomplete="off">
+          <textarea id="todo-desc" rows="2" placeholder="Details (optional)"></textarea>
+          <input id="todo-tags" placeholder="tags, space-separated" autocomplete="off">
+          <div class="prow"><button id="task-cancel">Cancel</button><button class="primary" id="task-save">Add task</button></div>
+        </div>
+        <div class="panel-body"><div class="list" id="todo-list"></div></div>
+      </div>
+
+      <div class="panel droppable" id="dash-archive">
+        <div class="panel-head">
+          <h2>Archive</h2>
+          <div class="wactions">
+            <button class="hbtn" data-search="dash-docs" title="Search files">⌕</button>
+            <button class="btn-s" id="dash-add">+ Add files</button>
+          </div>
+        </div>
+        <div class="wsearch" id="search-dash-docs"></div>
         <div id="dash-uploads"></div>
         <div class="panel-body" id="dash-docs"></div>
+        <input type="file" id="dash-file" multiple hidden>
       </div>
 
       <div class="panel">
@@ -246,14 +286,19 @@
         <div class="stat"><div class="num" id="ov-done">0</div><div class="lbl">Done</div></div>
       </div>
 
-      <div class="panel">
-        <div class="panel-head"><h2>Documents</h2><button class="btn-s" id="ov-open-archive">Open Archive →</button></div>
-        <div class="dz" id="ov-dz">
-          <p>Drop files here, or <span class="pick" id="ov-pick">choose files</span></p>
-          <input type="file" id="ov-file" multiple hidden>
+      <div class="panel droppable" id="ov-archive">
+        <div class="panel-head">
+          <h2>Documents</h2>
+          <div class="wactions">
+            <button class="hbtn" data-search="ov-docs" title="Search files">⌕</button>
+            <button class="hbtn" id="ov-add" title="Add files">+</button>
+            <button class="btn-s" id="ov-open-archive">Open Archive →</button>
+          </div>
         </div>
+        <div class="wsearch" id="search-ov-docs"></div>
         <div id="ov-uploads"></div>
         <div class="panel-body" id="ov-docs-list"></div>
+        <input type="file" id="ov-file" multiple hidden>
       </div>
 
       <div class="panel">
@@ -271,7 +316,7 @@
 
       <div class="panel wide">
         <div class="panel-head"><h2>Tasks</h2><button class="btn-s" id="ov-open-tasks">Open Task Manager →</button></div>
-        <div class="panel-body" id="ov-tasks-list"></div>
+        <div class="panel-body"><div class="list" id="ov-tasks-list"></div></div>
       </div>
     </div>
   </div>
@@ -368,12 +413,11 @@
     return eng;
   }
 
-  // A search box + sort dropdown + active-tag chip. State lives in `state`
-  // ({q,sort,tag}); onChange() redraws the owning list. setTag is returned so
-  // tag chips elsewhere can drive this list's filter.
-  function buildControls(state, onChange){
-    var bar=document.createElement('div'); bar.className='controls';
-    var search=document.createElement('input'); search.className='search'; search.type='search'; search.placeholder='Search…'; search.value=state.q||'';
+  // Populate a widget's reveal bar with a search box + sort dropdown + active-tag
+  // chip. State lives in `state` ({q,sort,tag}); onChange() redraws the owning
+  // list. setTag is returned so tag chips elsewhere can drive this list's filter.
+  function buildControls(host, state, onChange){
+    var search=document.createElement('input'); search.type='search'; search.placeholder='Search…'; search.value=state.q||'';
     search.addEventListener('input', function(){ state.q=search.value; onChange(); });
     var sort=document.createElement('select');
     [['recent','Recent'],['likes','Most liked'],['az','A–Z']].forEach(function(o){
@@ -385,8 +429,8 @@
     chip.appendChild(chipLabel); chip.appendChild(chipX);
     function setTag(t){ state.tag=t; chipLabel.textContent='#'+t; chip.classList.add('on'); onChange(); }
     chipX.addEventListener('click', function(){ state.tag=''; chip.classList.remove('on'); onChange(); });
-    bar.appendChild(search); bar.appendChild(sort); bar.appendChild(chip);
-    return { el:bar, setTag:setTag };
+    host.appendChild(search); host.appendChild(sort); host.appendChild(chip);
+    return { setTag:setTag };
   }
 
   // Filter by search text + active tag, then sort. textFn(obj) supplies the
@@ -405,24 +449,21 @@
     return keys;
   }
 
-  // A self-contained list: builds its controls once, then render(items) filters,
-  // sorts, and draws each row (spec.mainRow) with an engagement footer.
-  function makeCollection(container, spec){
+  // A self-contained list. Controls populate the widget's reveal bar (searchHost);
+  // rows render into the widget body (listHost) with a like+tag footer each.
+  function makeCollection(listHost, searchHost, spec){
     var state={ q:'', sort: spec.sort||'recent', tag:'' };
-    container.innerHTML='';
-    var ctl=buildControls(state, function(){ draw(); });
-    container.appendChild(ctl.el);
-    if(spec.headerExtra) container.appendChild(spec.headerExtra);
-    var listWrap=document.createElement('div'); container.appendChild(listWrap);
+    listHost.innerHTML=''; searchHost.innerHTML='';
+    var ctl=buildControls(searchHost, state, function(){ draw(); });
     var items={};
     function draw(){
-      listWrap.innerHTML='';
+      listHost.innerHTML='';
       var keys=filterSortKeys(items, state, spec.text);
-      if(!keys.length){ listWrap.innerHTML='<div class="empty">'+(state.q||state.tag?'Nothing matches.':spec.empty)+'</div>'; return; }
-      keys.slice(0, spec.limit||60).forEach(function(k){
+      if(!keys.length){ listHost.innerHTML='<div class="empty">'+(state.q||state.tag?'Nothing matches.':spec.empty)+'</div>'; return; }
+      keys.slice(0, spec.limit||80).forEach(function(k){
         var row=spec.mainRow(k, items[k]);
-        if(spec.engage!==false) row.appendChild(buildEngagement(spec.refFor(k), items[k], ctl.setTag));
-        listWrap.appendChild(row);
+        row.appendChild(buildEngagement(spec.refFor(k), items[k], ctl.setTag));
+        listHost.appendChild(row);
       });
     }
     return { render:function(obj){ items=obj||{}; draw(); }, setTag:ctl.setTag, state:state };
@@ -523,15 +564,20 @@
     });
   }
 
-  // A persistent Archive list: search/sort/filter controls, a multi-select →
-  // nodes bar, and a like+tag footer on every file. Created once per surface
-  // (the dashboard's general archive, and each project's overview) so its search
-  // state survives the live re-renders that likes, tags, and uploads trigger.
-  function makeDocsCollection(container, getPid){
+  // Is a file worth trying to preview visually? Drive renders thumbnails for
+  // images, PDFs, and video; everything else shows a filetype label instead.
+  function isVisual(d){ return /image|pdf|video|\.(jpe?g|png|gif|webp|bmp|svg|pdf|mp4|mov|webm|mkv|avi)$/i.test((d.mime||'')+' '+(d.name||'')); }
+  function driveThumb(fileId){ return 'https://drive.google.com/thumbnail?id='+encodeURIComponent(fileId)+'&sz=w400'; }
+
+  // The Archive as an at-a-glance GALLERY: a thumbnail (or filetype label) per
+  // file, name caption, and a like+tag footer. Search/sort/filter populate the
+  // reveal bar; a multi-select → nodes bar sits above the grid. Persistent per
+  // surface so search state survives the live re-renders likes/tags/uploads fire.
+  function makeDocsCollection(bodyHost, searchHost, getPid){
     var state={ q:'', sort:'recent', tag:'' };
     var selected=new Map();
-    container.innerHTML='';
-    var ctl=buildControls(state, function(){ draw(); });
+    bodyHost.innerHTML=''; searchHost.innerHTML='';
+    var ctl=buildControls(searchHost, state, function(){ draw(); });
     var note=document.createElement('div'); note.className='sentnote';
     var bar=document.createElement('div'); bar.className='selbar';
     var count=document.createElement('span'); count.className='sc';
@@ -539,40 +585,46 @@
     bar.appendChild(count); bar.appendChild(make);
     function keyOf(d){ return (d.fileId||'')+'|'+(d.name||'')+'|'+(d.at||''); }
     function refreshBar(){ var n=selected.size; bar.classList.toggle('open',n>0);
-      count.textContent=n+(n===1?' document selected':' documents selected');
-      make.textContent='Make '+n+(n===1?' node →':' nodes →'); }
+      count.textContent=n+' selected'; make.textContent='Make '+n+(n===1?' node →':' nodes →'); }
     make.addEventListener('click', function(){
       sendDocsToBoard(Array.from(selected.values()), getPid(), note);
-      selected.clear(); container.querySelectorAll('input.sel').forEach(function(c){ c.checked=false; }); refreshBar();
+      selected.clear(); bodyHost.querySelectorAll('input.sel').forEach(function(c){ c.checked=false; }); refreshBar();
     });
-    container.appendChild(ctl.el); container.appendChild(note); container.appendChild(bar);
-    var listWrap=document.createElement('div'); container.appendChild(listWrap);
+    bodyHost.appendChild(note); bodyHost.appendChild(bar);
+    var gal=document.createElement('div'); gal.className='gallery'; bodyHost.appendChild(gal);
     var items={};
+    function tile(k,d,pid){
+      var t=document.createElement('div'); t.className='tile';
+      var thumb=document.createElement('div'); thumb.className='thumb';
+      var label=function(){ var ft=document.createElement('div'); ft.className='ft'; ft.textContent=extOf(d.name,d.mime); thumb.appendChild(ft); };
+      if(isVisual(d) && d.fileId){
+        var img=document.createElement('img'); img.loading='lazy'; img.alt=d.name; img.referrerPolicy='no-referrer';
+        img.src=driveThumb(d.fileId);
+        img.onerror=function(){ img.remove(); if(!thumb.querySelector('.ft')) label(); };
+        thumb.appendChild(img);
+      } else { label(); }
+      var open=document.createElement('a'); open.className='open'; open.href=d.link; open.target='_blank'; open.rel='noopener noreferrer'; open.title=d.name; thumb.appendChild(open);
+      var sel=document.createElement('input'); sel.type='checkbox'; sel.className='sel'; sel.title='Select'; sel.checked=selected.has(keyOf(d));
+      sel.addEventListener('click', function(e){ e.stopPropagation(); });
+      sel.addEventListener('change', function(){ if(sel.checked) selected.set(keyOf(d),d); else selected.delete(keyOf(d)); refreshBar(); });
+      thumb.appendChild(sel);
+      var toNode=document.createElement('button'); toNode.className='tonode'; toNode.textContent='→'; toNode.title='Make a Mind Map node from this file';
+      toNode.addEventListener('click', function(e){ e.stopPropagation(); e.preventDefault(); sendDocsToBoard([d], pid, note); });
+      thumb.appendChild(toNode);
+      t.appendChild(thumb);
+      var cap=document.createElement('div'); cap.className='cap'; cap.textContent=d.name; cap.title=d.name+' · '+fmtSize(d.size)+' · '+(d.by||'anonymous'); t.appendChild(cap);
+      t.appendChild(buildEngagement(db.ref('projects/'+pid+'/docs/'+k), d, ctl.setTag));
+      return t;
+    }
     function draw(){
-      listWrap.innerHTML='';
+      gal.innerHTML='';
       var keys=filterSortKeys(items, state, function(o){ return o.name||''; });
-      if(!keys.length){ listWrap.innerHTML='<div class="empty">'+(state.q||state.tag?'Nothing matches.':'No documents yet. Drop one above.')+'</div>'; return; }
+      if(!keys.length){ gal.innerHTML='<div class="empty">'+(state.q||state.tag?'Nothing matches.':'Nothing here yet — drop files anywhere in this panel, or use + Add files.')+'</div>'; return; }
       var pid=getPid();
-      keys.slice(0,60).forEach(function(k){
-        var d=items[k];
-        var row=document.createElement('div'); row.className='row';
-        var sel=document.createElement('input'); sel.type='checkbox'; sel.className='sel'; sel.title='Select'; sel.checked=selected.has(keyOf(d));
-        sel.addEventListener('change', function(){ if(sel.checked) selected.set(keyOf(d),d); else selected.delete(keyOf(d)); refreshBar(); });
-        row.appendChild(sel);
-        var ic=document.createElement('span'); ic.className='ic '+typeClass(d.mime,d.name); ic.textContent=extOf(d.name,d.mime); row.appendChild(ic);
-        var body=document.createElement('div'); body.className='body';
-        var a=document.createElement('a'); a.className='t'; a.href=d.link; a.target='_blank'; a.rel='noopener noreferrer'; a.textContent=d.name;
-        var m=document.createElement('div'); m.className='m'; m.textContent=fmtSize(d.size)+' · '+(d.by||'anonymous');
-        body.appendChild(a); body.appendChild(m); row.appendChild(body);
-        var toNode=document.createElement('button'); toNode.className='tonode'; toNode.textContent='→'; toNode.title='Make a Mind Map node from this document';
-        toNode.addEventListener('click', function(e){ e.stopPropagation(); sendDocsToBoard([d], pid, note); });
-        row.appendChild(toNode);
-        row.appendChild(buildEngagement(db.ref('projects/'+pid+'/docs/'+k), d, ctl.setTag));
-        listWrap.appendChild(row);
-      });
+      keys.slice(0,120).forEach(function(k){ gal.appendChild(tile(k, items[k], pid)); });
     }
     refreshBar();
-    return { render:function(obj){ items=obj||{}; draw(); return Object.keys(items).length; } };
+    return { render:function(obj){ items=obj||{}; draw(); return Object.keys(items).length; }, setTag:ctl.setTag };
   }
 
   // ================= upload (gateway → Drive → firebase index) =================
@@ -655,27 +707,45 @@
     return Promise.all(entries.map(walk)).then(function(){ return files; });
   }
 
-  function wireDropzone(dzId, pickId, inputId, uploadsId, getPid){
-    var dz=document.getElementById(dzId), pick=document.getElementById(pickId),
+  // Uploads: a "+ Add files" button opens the file picker; the whole widget body
+  // is a silent dropzone (no spelled-out prompt) — dropping files or a folder
+  // anywhere on the panel uploads them. dragleave uses a depth counter so moving
+  // over child elements doesn't flicker the drag outline off.
+  function wireUploader(panelId, btnId, inputId, uploadsId, getPid){
+    var panel=document.getElementById(panelId), btn=document.getElementById(btnId),
         input=document.getElementById(inputId), uploads=document.getElementById(uploadsId);
-    pick.addEventListener('click', function(){ input.click(); });
+    if(btn) btn.addEventListener('click', function(){ input.click(); });
     input.addEventListener('change', function(){ uploadFiles(input.files, getPid(), uploads); input.value=''; });
-    ['dragenter','dragover'].forEach(function(ev){ dz.addEventListener(ev, function(e){ e.preventDefault(); dz.classList.add('drag'); }); });
-    ['dragleave','drop'].forEach(function(ev){ dz.addEventListener(ev, function(e){ e.preventDefault(); dz.classList.remove('drag'); }); });
-    dz.addEventListener('drop', function(e){ collectFiles(e.dataTransfer).then(function(files){ if(files.length) uploadFiles(files, getPid(), uploads); }); });
+    var depth=0;
+    panel.addEventListener('dragenter', function(e){ e.preventDefault(); depth++; panel.classList.add('drag'); });
+    panel.addEventListener('dragover', function(e){ e.preventDefault(); });
+    panel.addEventListener('dragleave', function(e){ e.preventDefault(); if(--depth<=0){ depth=0; panel.classList.remove('drag'); } });
+    panel.addEventListener('drop', function(e){ e.preventDefault(); depth=0; panel.classList.remove('drag');
+      collectFiles(e.dataTransfer).then(function(files){ if(files.length) uploadFiles(files, getPid(), uploads); }); });
   }
-  wireDropzone('dash-dz','dash-pick','dash-file','dash-uploads', function(){ return GENERAL; });
-  wireDropzone('ov-dz','ov-pick','ov-file','ov-uploads', function(){ return projectId; });
+  wireUploader('dash-archive','dash-add','dash-file','dash-uploads', function(){ return GENERAL; });
+  wireUploader('ov-archive','ov-add','ov-file','ov-uploads', function(){ return projectId; });
 
   wireCardRow('dash-cards','dash-node-note', function(){ return GENERAL; });
   wireCardRow('ov-cards','ov-node-note', function(){ return projectId; });
+
+  // Header search toggles: each ⌕ button reveals its widget's search bar. The
+  // bars are static (stable ids), their contents rebuilt by the collections.
+  [].forEach.call(document.querySelectorAll('[data-search]'), function(btn){
+    var bar=document.getElementById('search-'+btn.getAttribute('data-search'));
+    if(!bar) return;
+    btn.addEventListener('click', function(){
+      var open=bar.classList.toggle('open'); btn.classList.toggle('on', open);
+      if(open){ var inp=bar.querySelector('input'); if(inp) inp.focus(); }
+    });
+  });
 
   // ================= GLOBAL DASHBOARD =================
   // Projects, to-dos, and the general Archive are each a shared, searchable,
   // likeable collection. Made once so their search/sort/filter state survives
   // the live re-renders every like, tag, and upload triggers.
   var taskCounts={};   // pid -> open task count, filled async, read by project rows
-  var projectsCollection = makeCollection(document.getElementById('projects-list'), {
+  var projectsCollection = makeCollection(document.getElementById('projects-list'), document.getElementById('search-projects'), {
     empty:'No projects yet. Create one to begin.',
     text:function(o){ return o.name||''; },
     refFor:function(k){ return db.ref('projects/_index/projects/'+k); },
@@ -693,8 +763,8 @@
   });
 
   var todosRef = db ? db.ref('projects/_index/todos') : null;
-  var todosCollection = makeCollection(document.getElementById('todo-list'), {
-    empty:'Nothing on the list yet.',
+  var todosCollection = makeCollection(document.getElementById('todo-list'), document.getElementById('search-todo'), {
+    empty:'No tasks yet — add one with +.',
     text:function(o){ return (o.title||'')+' '+(o.desc||''); },
     refFor:function(k){ return todosRef.child(k); },
     mainRow:function(k,o){
@@ -713,7 +783,7 @@
     }
   });
 
-  var dashDocs = db ? makeDocsCollection(document.getElementById('dash-docs'), function(){ return GENERAL; }) : null;
+  var dashDocs = db ? makeDocsCollection(document.getElementById('dash-docs'), document.getElementById('search-dash-docs'), function(){ return GENERAL; }) : null;
 
   if (projectsRef) {
     projectsRef.on('value', function(snap){ projects = snap.val() || {}; if(!projectId) renderProjects(); refreshCrumb(); });
@@ -748,16 +818,26 @@
     });
   }
 
-  // Structured, shared to-dos: title + optional details + tags (searchable).
-  document.getElementById('todo-form').addEventListener('submit', function(e){
-    e.preventDefault();
-    if(!todosRef){ alert('No connection — cannot add a to-do right now.'); return; }
-    var title=document.getElementById('todo-title').value.trim(); if(!title) return;
+  // Structured, shared tasks: the + button opens a popover with title + details
+  // + tags, so the widget body stays clean until you open it.
+  var taskPop=document.getElementById('task-pop'), taskAddBtn=document.getElementById('task-add-btn');
+  function openTaskPop(){ taskPop.classList.add('open'); taskAddBtn.classList.add('on'); document.getElementById('todo-title').focus(); }
+  function closeTaskPop(){ taskPop.classList.remove('open'); taskAddBtn.classList.remove('on'); }
+  function saveTask(){
+    if(!todosRef){ alert('No connection — cannot add a task right now.'); return; }
+    var title=document.getElementById('todo-title').value.trim(); if(!title){ document.getElementById('todo-title').focus(); return; }
     var desc=document.getElementById('todo-desc').value.trim();
     var tags={}; document.getElementById('todo-tags').value.split(/[\s,]+/).forEach(function(t){ var v=normTag(t); if(v) tags[v]=true; });
     todosRef.push({ title:title, desc:desc, tags:tags, done:false, by:myName, at:firebase.database.ServerValue.TIMESTAMP });
     document.getElementById('todo-title').value=''; document.getElementById('todo-desc').value=''; document.getElementById('todo-tags').value='';
-    document.getElementById('todo-title').focus();
+    closeTaskPop();
+  }
+  taskAddBtn.addEventListener('click', function(){ taskPop.classList.contains('open') ? closeTaskPop() : openTaskPop(); });
+  document.getElementById('task-cancel').addEventListener('click', closeTaskPop);
+  document.getElementById('task-save').addEventListener('click', saveTask);
+  taskPop.addEventListener('keydown', function(e){
+    if(e.key==='Escape'){ closeTaskPop(); }
+    else if(e.key==='Enter' && e.target.id!=='todo-desc'){ e.preventDefault(); saveTask(); }
   });
 
   document.getElementById('new-project').addEventListener('click', function(){
@@ -782,7 +862,7 @@
     detachOverview();
     if(!db) return;
 
-    var ovDocs = makeDocsCollection(document.getElementById('ov-docs-list'), function(){ return pid; });
+    var ovDocs = makeDocsCollection(document.getElementById('ov-docs-list'), document.getElementById('search-ov-docs'), function(){ return pid; });
     ovDocsRef = db.ref('projects/'+pid+'/docs');
     ovDocsRef.on('value', function(snap){
       document.getElementById('ov-docs').textContent = ovDocs.render(snap.val());
