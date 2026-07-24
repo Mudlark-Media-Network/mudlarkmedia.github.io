@@ -45,14 +45,14 @@
 /* ── tags ── */
 .tags { display: flex; align-items: center; gap: 9px; margin-bottom: 12px; flex-wrap: wrap;
   font-family: var(--mono); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; }
-.badge { padding: 3px 9px; border: 1px solid var(--rule-on); border-radius: 2px; color: var(--ink-soft); }
+.badge { padding: 3px 9px; border: 1px solid var(--rule-on); color: var(--ink-soft); }
 .badge.t1 { color: var(--ink-soft); }
 .badge.t2 { color: var(--c-3); border-color: color-mix(in srgb, var(--c-3) 45%, transparent); }
 .st { color: var(--ink-mute); }
 .st.live { color: var(--c-6); }
 
 /* ── SPINE CARD ── */
-.spine-card { border: 1px solid var(--rule); border-radius: 10px; background: color-mix(in srgb, var(--bg-surf) 55%, transparent);
+.spine-card { border: 1px solid var(--rule); background: color-mix(in srgb, var(--bg-surf) 55%, transparent);
   padding: 24px; margin-bottom: 20px; display: grid; grid-template-columns: 1fr minmax(280px, 44%); gap: 26px; align-items: start; }
 .spine-card.is-planned { opacity: 0.72; }
 .spine-main { min-width: 0; }
@@ -65,10 +65,10 @@
 .inside { font-family: var(--mono); font-size: 11px; color: var(--ink-mute); letter-spacing: 0.02em;
   margin-bottom: 20px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .inside .lead { text-transform: uppercase; letter-spacing: 0.1em; font-size: 9.5px; }
-.chip { color: var(--ink); border: 1px solid var(--rule-on); border-radius: 3px; padding: 4px 9px; }
+.chip { color: var(--ink); border: 1px solid var(--rule-on); padding: 4px 9px; }
 
 .spine-actions { display: flex; gap: 10px; flex-wrap: wrap; }
-.btn { font-family: var(--sans); font-size: 13px; padding: 11px 18px; border-radius: 4px; cursor: pointer;
+.btn { font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; padding: 11px 18px; cursor: pointer;
   border: 1px solid var(--accent); background: var(--accent); color: var(--bg); transition: background .15s, color .15s;
   text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }
 .btn:hover { background: var(--ink); border-color: var(--ink); }
@@ -81,11 +81,15 @@
    map → give and get help in the task manager. The tab strip and the live count
    strip stay constant; only the body cycles. */
 .screen {
-  --a-bg:#14110f; --a-bar:#1c1815; --a-panel:#1a1613; --a-card:#221d19;
-  --a-line:rgba(255,255,255,.10); --a-ink:#ece5d2; --a-soft:#9c9583; --a-mute:#6b625a;
-  --a-gold:#c0835e; --a-green:#6f9e5a;
+  /* Warm site palette so the preview reads as the redesigned hub, not the old one. */
+  --a-bg: var(--bg);
+  --a-bar: color-mix(in srgb, var(--bg) 90%, var(--c-9) 10%);
+  --a-panel: color-mix(in srgb, var(--bg) 95%, var(--c-9) 5%);
+  --a-card: var(--bg-surf);
+  --a-line: var(--rule); --a-ink: var(--ink); --a-soft: var(--ink-soft); --a-mute: var(--ink-mute);
+  --a-gold: var(--gold); --a-green: var(--c-6);
   position: relative; width: 100%; aspect-ratio: 16 / 10;
-  background: var(--a-bg); border: 1px solid var(--a-line); border-radius: 9px;
+  background: var(--a-bg); border: 1px solid var(--a-line);
   overflow: hidden; box-shadow: 0 22px 55px -24px rgba(0,0,0,.7);
 }
 .screen-bar { height: 26px; display: flex; align-items: center; justify-content: space-between;
@@ -93,7 +97,7 @@
 .sb-title { font-family: var(--mono); font-size: 8px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--a-mute); white-space: nowrap; }
 .sb-tabs { display: flex; gap: 4px; }
 .sbt { font-family: var(--mono); font-size: 6.5px; letter-spacing: 0.06em; text-transform: uppercase;
-  padding: 3px 6px; border-radius: 2px; background: var(--a-line); color: var(--a-soft); }
+  padding: 3px 6px; background: var(--a-line); color: var(--a-soft); }
 .sbt.t1 { animation: pmTabA 12s ease-in-out infinite; }
 .sbt.t2 { animation: pmTabB 12s ease-in-out infinite; }
 .sbt.t3 { animation: pmTabC 12s ease-in-out infinite; }
@@ -114,10 +118,10 @@
 
 /* scene 1 — archive */
 .s-rows { list-style: none; display: flex; flex-direction: column; gap: 5px; }
-.s-rows li { position: relative; font-size: 8px; color: var(--a-soft); background: var(--a-card); border-radius: 3px;
+.s-rows li { position: relative; font-size: 8px; color: var(--a-soft); background: var(--a-card);
   padding: 5px 7px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 6px; }
 .fi { font-family: var(--mono); font-size: 5.5px; letter-spacing: 0.08em; color: var(--a-bg); background: var(--a-soft);
-  border-radius: 2px; padding: 2px 3px; flex: 0 0 auto; }
+  padding: 2px 3px; flex: 0 0 auto; }
 .fi.mp4 { background: var(--a-gold); }
 .uploading .upbar { position: absolute; left: 0; bottom: 0; height: 2px; background: var(--a-gold); width: 80%; }
 
@@ -130,7 +134,7 @@
 
 /* scene 3 — task manager */
 .s-tasks { display: flex; flex-direction: column; gap: 6px; }
-.tk { background: var(--a-card); border: 1px solid var(--a-line); border-radius: 4px; padding: 7px 9px;
+.tk { background: var(--a-card); border: 1px solid var(--a-line); padding: 7px 9px;
   font-size: 8px; color: var(--a-ink); display: flex; align-items: center; gap: 7px; }
 .tk .mk { width: 7px; height: 7px; border-radius: 50%; border: 1px solid var(--a-gold); flex: 0 0 auto; }
 
@@ -142,11 +146,11 @@
 
 /* planned ghost screen */
 .ghost-screen { position: relative; }
-.ghost-screen .skel { height: 11px; background: var(--a-panel); border: 1px solid var(--a-line); border-radius: 4px; margin: 7px 10px; }
+.ghost-screen .skel { height: 11px; background: var(--a-panel); border: 1px solid var(--a-line); margin: 7px 10px; }
 .ghost-screen .skel.short { width: 55%; } .ghost-screen .skel.mid { width: 78%; }
 .ghost-screen::after { content: 'Planned'; position: absolute; inset: 26px 0 0 0; display: flex; align-items: center; justify-content: center;
   font-family: var(--mono); font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--a-soft);
-  background: rgba(20,17,15,.45); }
+  background: color-mix(in srgb, var(--bg) 55%, transparent); }
 
 @media (prefers-reduced-motion: reduce) {
   .scene.sc1 { animation: none; opacity: 1; }
@@ -200,7 +204,7 @@
         <h2 class="spine-title">Workspace <em>Hub</em></h2>
         <p class="spine-desc">
           A frictionless, collaborative project manager. Open the <b>dashboard</b> to see every
-          project you've started or joined, with a running <b>to-do list</b> that spans all of them.
+          project you've started or joined, with a running shared <b>task list</b> that spans all of them.
           Opening a project filters everything else out, so you can focus on what's in front of you.
           Upload any kind of file to the <b>Archive</b> — from a PDF to a music video. Use the
           <b>Mind Map</b> to brainstorm and build with anyone in the world, using the data both of
@@ -262,7 +266,7 @@
               </div>
             </div>
           </div>
-          <div class="screen-status"><b id="pm-projects">0</b>&nbsp;<span id="pm-projects-l">projects</span>&nbsp;·&nbsp;<b id="pm-todos">0</b>&nbsp;to-do</div>
+          <div class="screen-status"><b id="pm-projects">0</b>&nbsp;<span id="pm-projects-l">projects</span>&nbsp;·&nbsp;<b id="pm-todos">0</b>&nbsp;tasks</div>
         </div>
       </div>
     </div>
