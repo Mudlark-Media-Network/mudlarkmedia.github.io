@@ -97,9 +97,9 @@
   .tile .cap{font-family:var(--serif-d);font-weight:500;font-size:12.5px;letter-spacing:-.005em;color:var(--ink);margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .tile .fm{font-family:var(--mono);font-size:9.5px;color:var(--ink-mute);margin-top:3px;}
   .tile .eng{display:flex;align-items:center;gap:11px;flex-wrap:wrap;margin-top:6px;}
-  .like{display:inline-flex;align-items:center;gap:5px;background:none;border:none;padding:0;cursor:pointer;color:var(--ink-mute);font-family:var(--mono);font-size:10.5px;letter-spacing:.04em;transition:color .12s;}
-  .like:hover,.like.on{color:var(--gold);}
-  .like .heart{font-size:12px;line-height:1;}
+  .vote{display:inline-flex;align-items:center;gap:5px;background:none;border:none;padding:0;cursor:pointer;color:var(--ink-mute);font-family:var(--mono);font-size:10.5px;letter-spacing:.04em;transition:color .12s;}
+  .vote:hover,.vote.on{color:var(--gold);}
+  .vote .arrow{font-size:11px;line-height:1;}
   .tag{font-family:var(--mono);font-size:10px;letter-spacing:.03em;color:var(--ink-soft);background:none;border:none;padding:0;cursor:pointer;transition:color .12s;}
   .tag:hover{color:var(--gold);}
   .addtag{font-family:var(--mono);font-size:10px;letter-spacing:.05em;color:var(--ink-mute);background:none;border:none;padding:0;cursor:pointer;transition:color .12s;}
@@ -286,11 +286,11 @@
       .catch(function (err) { showNote('Could not send to the Mind Map: ' + err.message); });
   }
 
-  // ---- engagement: likes + tags (anyone), search / sort / filter ----
+  // ---- engagement: upvotes + tags (anyone), search / sort / filter ----
   function myUid(){ var u=localStorage.getItem('collab_userid'); if(!u){ u='u_'+Math.random().toString(36).slice(2)+Date.now().toString(36); localStorage.setItem('collab_userid',u); } return u; }
-  function likeCount(o){ return o && o.likes ? Object.keys(o.likes).length : 0; }
-  function iLike(o){ return !!(o && o.likes && o.likes[myUid()]); }
-  function toggleLike(ref,o){ ref.child('likes/'+myUid()).set(iLike(o)?null:true); }
+  function voteCount(o){ return o && o.votes ? Object.keys(o.votes).length : 0; }
+  function iVoted(o){ return !!(o && o.votes && o.votes[myUid()]); }
+  function toggleVote(ref,o){ ref.child('votes/'+myUid()).set(iVoted(o)?null:true); }
   function tagList(o){ return o && o.tags ? Object.keys(o.tags) : []; }
   function normTag(t){ return (t||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,24); }
   function isVisual(d){ return /image|pdf|video|\.(jpe?g|png|gif|webp|bmp|svg|pdf|mp4|mov|webm|mkv|avi)$/i.test((d.mime||'')+' '+(d.name||'')); }
@@ -299,10 +299,10 @@
 
   function buildEngagement(ref, o){
     var eng=document.createElement('div'); eng.className='eng';
-    var like=document.createElement('button'); like.className='like'+(iLike(o)?' on':'');
-    like.innerHTML='<span class="heart">'+(iLike(o)?'♥':'♡')+'</span>'+likeCount(o);
-    like.addEventListener('click',function(e){ e.stopPropagation(); e.preventDefault(); toggleLike(ref,o); });
-    eng.appendChild(like);
+    var vote=document.createElement('button'); vote.className='vote'+(iVoted(o)?' on':'');
+    vote.innerHTML='<span class="arrow">▲</span>'+voteCount(o);
+    vote.addEventListener('click',function(e){ e.stopPropagation(); e.preventDefault(); toggleVote(ref,o); });
+    eng.appendChild(vote);
     tagList(o).forEach(function(t){ var c=document.createElement('button'); c.className='tag'; c.textContent='#'+t;
       c.addEventListener('click',function(e){ e.stopPropagation(); e.preventDefault(); galSetTag(t); }); eng.appendChild(c); });
     var add=document.createElement('button'); add.className='addtag'; add.textContent='+ tag';
@@ -322,7 +322,7 @@
     var search=document.createElement('input'); search.type='search'; search.placeholder='Search files…';
     search.addEventListener('input',function(){ state.q=search.value; render(allItems); });
     var sort=document.createElement('select');
-    [['recent','Recent'],['likes','Most liked'],['az','A–Z']].forEach(function(o){ var op=document.createElement('option'); op.value=o[0]; op.textContent=o[1]; sort.appendChild(op); });
+    [['recent','Recent'],['votes','Most upvoted'],['az','A–Z']].forEach(function(o){ var op=document.createElement('option'); op.value=o[0]; op.textContent=o[1]; sort.appendChild(op); });
     sort.addEventListener('change',function(){ state.sort=sort.value; render(allItems); });
     var chip=document.createElement('span'); chip.className='fchip'; var lbl=document.createElement('span'); var x=document.createElement('button'); x.textContent='×';
     chip.appendChild(lbl); chip.appendChild(x);
@@ -337,7 +337,7 @@
     if(state.tag) keys=keys.filter(function(k){ var o=items[k]; return o.tags && o.tags[state.tag]; });
     if(state.q){ var q=state.q.toLowerCase(); keys=keys.filter(function(k){ var o=items[k]; return ((o.name||'')+' '+tagList(o).join(' ')).toLowerCase().indexOf(q)>=0; }); }
     keys.sort(function(a,b){ var oa=items[a],ob=items[b];
-      if(state.sort==='likes') return (likeCount(ob)-likeCount(oa))||((ob.at||0)-(oa.at||0));
+      if(state.sort==='votes') return (voteCount(ob)-voteCount(oa))||((ob.at||0)-(oa.at||0));
       if(state.sort==='az') return ((oa.name||'').localeCompare(ob.name||''));
       return (ob.at||0)-(oa.at||0); });
     return keys;

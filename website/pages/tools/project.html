@@ -142,11 +142,11 @@
   .cards button{font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);background:transparent;border:1px solid var(--line);padding:6px 10px;cursor:pointer;transition:color .12s,border-color .12s;}
   .cards button:hover{color:var(--gold);border-color:var(--gold-line);}
 
-  /* engagement: likes + tags — minimal, no pills */
+  /* engagement: upvotes + tags — minimal, no pills */
   .eng{display:flex;align-items:center;gap:11px;flex-wrap:wrap;width:100%;margin-top:3px;}
-  .like{display:inline-flex;align-items:center;gap:5px;background:none;border:none;padding:0;cursor:pointer;color:var(--ink-mute);font-family:var(--mono);font-size:10.5px;letter-spacing:.04em;transition:color .12s;}
-  .like:hover,.like.on{color:var(--gold);}
-  .like .heart{font-size:12px;line-height:1;}
+  .vote{display:inline-flex;align-items:center;gap:5px;background:none;border:none;padding:0;cursor:pointer;color:var(--ink-mute);font-family:var(--mono);font-size:10.5px;letter-spacing:.04em;transition:color .12s;}
+  .vote:hover,.vote.on{color:var(--gold);}
+  .vote .arrow{font-size:11px;line-height:1;}
   .tag{font-family:var(--mono);font-size:10px;letter-spacing:.03em;color:var(--ink-soft);background:none;border:none;padding:0;cursor:pointer;transition:color .12s;}
   .tag:hover{color:var(--gold);}
   .addtag{font-family:var(--mono);font-size:10px;letter-spacing:.05em;color:var(--ink-mute);background:none;border:none;padding:0;cursor:pointer;transition:color .12s;}
@@ -164,6 +164,8 @@
   .tile .sel{position:absolute;top:7px;left:7px;z-index:2;background:rgba(19,18,16,.72);}
   .tile .tonode{position:absolute;top:5px;right:5px;z-index:2;background:rgba(19,18,16,.72);color:var(--ink-soft);opacity:0;transition:opacity .12s,color .12s;}
   .tile:hover .tonode{opacity:1;}
+  .tile .rm{position:absolute;bottom:6px;right:6px;z-index:2;font-family:var(--mono);font-size:9px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);background:rgba(19,18,16,.72);border:1px solid var(--line);padding:4px 7px;cursor:pointer;opacity:0;transition:opacity .12s,color .12s;}
+  .tile:hover .rm{opacity:1;} .tile .rm:hover{color:var(--red);border-color:var(--red);}
   .tile .cap{font-family:var(--serif-b);font-size:11.5px;color:var(--ink-soft);margin-top:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .tile .eng{margin-top:6px;}
 
@@ -364,20 +366,20 @@
   function extOf(name,mime){ var m=(name||'').match(/\.([a-z0-9]{1,5})$/i); if(m) return m[1]; if(/pdf/.test(mime)) return 'pdf'; if(/video/.test(mime)) return 'vid'; if(/audio/.test(mime)) return 'aud'; if(/image/.test(mime)) return 'img'; return 'file'; }
   function typeClass(mime,name){ var s=(mime||'')+' '+(name||''); if(/video|\.mp4|\.mov|\.webm/i.test(s)) return 'vid'; if(/audio|\.mp3|\.wav|\.m4a/i.test(s)) return 'aud'; if(/image|\.jpg|\.jpeg|\.png|\.gif|\.webp/i.test(s)) return 'img'; return ''; }
 
-  // ================= engagement: likes + tags + search/sort/filter =========
+  // ================= engagement: upvotes + tags + search/sort/filter =========
   // The hub is a shared space many unrelated people use at once. Every listed
-  // thing — a project, a to-do, an archived file — can be liked and tagged by
+  // thing — a project, a to-do, an archived file — can be upvoted and tagged by
   // ANYONE, not just whoever made it, so useful things surface and anyone can
-  // help categorise without owning the work. Likes are per-person via a stable
+  // help categorise without owning the work. Votes are per-person via a stable
   // local id (no accounts); tags are a shared set. Both are plain Firebase maps.
   function myUid(){
     var u=localStorage.getItem('collab_userid');
     if(!u){ u='u_'+Math.random().toString(36).slice(2)+Date.now().toString(36); localStorage.setItem('collab_userid',u); }
     return u;
   }
-  function likeCount(o){ return o && o.likes ? Object.keys(o.likes).length : 0; }
-  function iLike(o){ return !!(o && o.likes && o.likes[myUid()]); }
-  function toggleLike(ref,o){ ref.child('likes/'+myUid()).set(iLike(o)?null:true); }
+  function voteCount(o){ return o && o.votes ? Object.keys(o.votes).length : 0; }
+  function iVoted(o){ return !!(o && o.votes && o.votes[myUid()]); }
+  function toggleVote(ref,o){ ref.child('votes/'+myUid()).set(iVoted(o)?null:true); }
   function tagList(o){ return o && o.tags ? Object.keys(o.tags) : []; }
   // Firebase keys forbid . $ # [ ] / — fold a raw tag down to a safe slug.
   function normTag(t){ return (t||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,24); }
@@ -385,15 +387,15 @@
     (raw||'').split(/[\s,]+/).forEach(function(t){ var v=normTag(t); if(v) ref.child('tags/'+v).set(true); });
   }
 
-  // The like button + tag chips + "+ tag" affordance shown under each item.
+  // The upvote button + tag chips + "+ tag" affordance shown under each item.
   // Clicking a tag asks the owning list to filter to it (setTag).
   function buildEngagement(ref, o, setTag){
     var eng=document.createElement('div'); eng.className='eng';
-    var like=document.createElement('button'); like.className='like'+(iLike(o)?' on':'');
-    like.innerHTML='<span class="heart">'+(iLike(o)?'♥':'♡')+'</span>'+likeCount(o);
-    like.title='Like — popular things sort to the top';
-    like.addEventListener('click', function(e){ e.stopPropagation(); toggleLike(ref,o); });
-    eng.appendChild(like);
+    var vote=document.createElement('button'); vote.className='vote'+(iVoted(o)?' on':'');
+    vote.innerHTML='<span class="arrow">▲</span>'+voteCount(o);
+    vote.title='Upvote — popular things sort to the top';
+    vote.addEventListener('click', function(e){ e.stopPropagation(); toggleVote(ref,o); });
+    eng.appendChild(vote);
     tagList(o).forEach(function(t){
       var c=document.createElement('button'); c.className='tag'; c.textContent='#'+t; c.title='Filter by #'+t;
       c.addEventListener('click', function(e){ e.stopPropagation(); if(setTag) setTag(t); });
@@ -420,7 +422,7 @@
     var search=document.createElement('input'); search.type='search'; search.placeholder='Search…'; search.value=state.q||'';
     search.addEventListener('input', function(){ state.q=search.value; onChange(); });
     var sort=document.createElement('select');
-    [['recent','Recent'],['likes','Most liked'],['az','A–Z']].forEach(function(o){
+    [['recent','Recent'],['votes','Most upvoted'],['az','A–Z']].forEach(function(o){
       var op=document.createElement('option'); op.value=o[0]; op.textContent=o[1]; if(state.sort===o[0]) op.selected=true; sort.appendChild(op);
     });
     sort.addEventListener('change', function(){ state.sort=sort.value; onChange(); });
@@ -442,7 +444,7 @@
       keys=keys.filter(function(k){ var o=items[k]; return ((textFn(o)||'')+' '+tagList(o).join(' ')).toLowerCase().indexOf(q)>=0; });
     }
     keys.sort(function(a,b){ var oa=items[a], ob=items[b];
-      if(state.sort==='likes') return (likeCount(ob)-likeCount(oa)) || ((ob.at||0)-(oa.at||0));
+      if(state.sort==='votes') return (voteCount(ob)-voteCount(oa)) || ((ob.at||0)-(oa.at||0));
       if(state.sort==='az') return ((textFn(oa)||'').localeCompare(textFn(ob)||''));
       return (ob.at||0)-(oa.at||0);
     });
@@ -450,7 +452,7 @@
   }
 
   // A self-contained list. Controls populate the widget's reveal bar (searchHost);
-  // rows render into the widget body (listHost) with a like+tag footer each.
+  // rows render into the widget body (listHost) with an upvote+tag footer each.
   function makeCollection(listHost, searchHost, spec){
     var state={ q:'', sort: spec.sort||'recent', tag:'' };
     listHost.innerHTML=''; searchHost.innerHTML='';
@@ -570,9 +572,9 @@
   function driveThumb(fileId){ return 'https://drive.google.com/thumbnail?id='+encodeURIComponent(fileId)+'&sz=w400'; }
 
   // The Archive as an at-a-glance GALLERY: a thumbnail (or filetype label) per
-  // file, name caption, and a like+tag footer. Search/sort/filter populate the
+  // file, name caption, and an upvote+tag footer. Search/sort/filter populate the
   // reveal bar; a multi-select → nodes bar sits above the grid. Persistent per
-  // surface so search state survives the live re-renders likes/tags/uploads fire.
+  // surface so search state survives the live re-renders votes/tags/uploads fire.
   function makeDocsCollection(bodyHost, searchHost, getPid){
     var state={ q:'', sort:'recent', tag:'' };
     var selected=new Map();
@@ -611,6 +613,9 @@
       var toNode=document.createElement('button'); toNode.className='tonode'; toNode.textContent='→'; toNode.title='Make a Mind Map node from this file';
       toNode.addEventListener('click', function(e){ e.stopPropagation(); e.preventDefault(); sendDocsToBoard([d], pid, note); });
       thumb.appendChild(toNode);
+      var rm=document.createElement('button'); rm.className='rm'; rm.textContent='Remove'; rm.title='Remove from the archive index';
+      rm.addEventListener('click', function(e){ e.stopPropagation(); e.preventDefault(); db.ref('projects/'+pid+'/docs/'+k).remove(); });
+      thumb.appendChild(rm);
       t.appendChild(thumb);
       var cap=document.createElement('div'); cap.className='cap'; cap.textContent=d.name; cap.title=d.name+' · '+fmtSize(d.size)+' · '+(d.by||'anonymous'); t.appendChild(cap);
       t.appendChild(buildEngagement(db.ref('projects/'+pid+'/docs/'+k), d, ctl.setTag));
@@ -742,8 +747,8 @@
 
   // ================= GLOBAL DASHBOARD =================
   // Projects, to-dos, and the general Archive are each a shared, searchable,
-  // likeable collection. Made once so their search/sort/filter state survives
-  // the live re-renders every like, tag, and upload triggers.
+  // upvotable collection. Made once so their search/sort/filter state survives
+  // the live re-renders every vote, tag, and upload triggers.
   var taskCounts={};   // pid -> open task count, filled async, read by project rows
   var projectsCollection = makeCollection(document.getElementById('projects-list'), document.getElementById('search-projects'), {
     empty:'No projects yet. Create one to begin.',
