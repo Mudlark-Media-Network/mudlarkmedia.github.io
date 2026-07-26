@@ -65,7 +65,11 @@ try {
         # AbsolutePath leaves %-escapes encoded (e.g. "Style%20Guide"); decode
         # so paths with spaces resolve, matching how GitHub Pages serves them.
         $relPath = [System.Uri]::UnescapeDataString($relPath)
-        if ($relPath -eq '') { $relPath = 'website/pages/home.html' }
+        # Serve the real root index.html, exactly as GitHub Pages does - it
+        # meta-refreshes to /website/pages/home. Serving home.html *at* "/"
+        # instead made its inline @font-face "../Style Guide/..." paths walk
+        # above the root and 404, which production never does.
+        if ($relPath -eq '') { $relPath = 'index.html' }
 
         $relPath = $relPath -replace '/', [System.IO.Path]::DirectorySeparatorChar
         $file = Join-Path $root $relPath
@@ -77,24 +81,33 @@ try {
             }
         }
 
-        if (Test-Path $file -PathType Leaf) {
-            $ext = [System.IO.Path]::GetExtension($file).ToLower()
-            $res.ContentType = if ($mime.ContainsKey($ext)) { $mime[$ext] } else { 'application/octet-stream' }
-            $bytes = [System.IO.File]::ReadAllBytes($file)
-            $res.ContentLength64 = $bytes.Length
-            $res.OutputStream.Write($bytes, 0, $bytes.Length)
-            $res.StatusCode = 200
-            Write-Host "  200  $($req.Url.AbsolutePath)" -ForegroundColor DarkGray
-        } else {
-            $body = [System.Text.Encoding]::UTF8.GetBytes("404 Not Found: $($req.Url.AbsolutePath)")
-            $res.ContentType     = 'text/plain'
-            $res.StatusCode      = 404
-            $res.ContentLength64 = $body.Length
-            $res.OutputStream.Write($body, 0, $body.Length)
-            Write-Host "  404  $($req.Url.AbsolutePath)" -ForegroundColor DarkYellow
+        # HEAD must carry headers but no body - writing one throws
+        # ProtocolViolationException and used to take the whole server down.
+        $bodyAllowed = $req.HttpMethod -ne 'HEAD'
+
+        try {
+            if (Test-Path $file -PathType Leaf) {
+                $ext = [System.IO.Path]::GetExtension($file).ToLower()
+                $res.StatusCode  = 200
+                $res.ContentType = if ($mime.ContainsKey($ext)) { $mime[$ext] } else { 'application/octet-stream' }
+                $bytes = [System.IO.File]::ReadAllBytes($file)
+                $res.ContentLength64 = $bytes.Length
+                if ($bodyAllowed) { $res.OutputStream.Write($bytes, 0, $bytes.Length) }
+                Write-Host "  200  $($req.HttpMethod) $($req.Url.AbsolutePath)" -ForegroundColor DarkGray
+            } else {
+                $body = [System.Text.Encoding]::UTF8.GetBytes("404 Not Found: $($req.Url.AbsolutePath)")
+                $res.StatusCode      = 404
+                $res.ContentType     = 'text/plain; charset=utf-8'
+                $res.ContentLength64 = $body.Length
+                if ($bodyAllowed) { $res.OutputStream.Write($body, 0, $body.Length) }
+                Write-Host "  404  $($req.HttpMethod) $($req.Url.AbsolutePath)" -ForegroundColor DarkYellow
+            }
+        } catch {
+            # One bad request must never stop the server.
+            Write-Host "  ERR  $($req.HttpMethod) $($req.Url.AbsolutePath) - $($_.Exception.Message)" -ForegroundColor Red
         }
 
-        $res.Close()
+        try { $res.Close() } catch { }
     }
 } finally {
     $listener.Stop()
