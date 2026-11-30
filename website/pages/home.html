@@ -321,7 +321,7 @@
   /* ============================================================
      ARTICLES — 4-up grid, top tick + flow text, no card borders
      ============================================================ */
-  .articles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; }
+  .articles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
   .a-card { display: flex; flex-direction: column; gap: 12px; padding-top: 14px; position: relative; }
   .a-card::before {
     content: '';
@@ -351,15 +351,6 @@
     margin-top: auto; padding-top: 10px;
   }
   .a-meta b { color: var(--ink-soft); font-weight: 400; }
-  /* one variant — pulled quote, no headline */
-  .a-card.is-quote::before { background: var(--gold); }
-  .a-card.is-quote .a-kicker { color: var(--gold); }
-  .a-card.is-quote blockquote {
-    font-family: var(--serif-d); font-style: italic; font-weight: 400;
-    font-size: 20px; line-height: 1.28; color: var(--ink);
-    font-variation-settings: 'opsz' 60, 'SOFT' 100;
-  }
-  .a-card.is-quote blockquote em { color: var(--gold); }
 
   /* ============================================================
      THE NETWORK — members
@@ -651,7 +642,6 @@
      ============================================================ */
   @media (max-width: 1100px) {
     .lead-inner { grid-template-columns: 1fr; gap: 36px; }
-    .articles { grid-template-columns: repeat(2, 1fr); }
     .media-grid { grid-template-columns: repeat(2, 1fr); }
   }
   @media (max-width: 640px) {
@@ -780,9 +770,6 @@
     height: 4px;
     box-shadow: 0 0 18px var(--rust);
   }
-  .a-card.is-quote:hover::before {
-    box-shadow: 0 0 18px var(--gold);
-  }
   /* refined divider above article meta */
   .a-meta {
     padding-top: 14px;
@@ -893,14 +880,6 @@
         <p class="a-meta">By <b>L.&nbsp;V.&nbsp;Maestri</b> · <b>~90&nbsp;min</b></p>
       </a>
 
-      <article class="a-card is-quote">
-        <span class="a-kicker">From the masthead</span>
-        <blockquote>
-          “Volunteer. Zero-fund. Public domain. No advertising, no sponsorships, no donations solicited — and no paywall on anything we publish.”
-        </blockquote>
-        <p class="a-meta"><b>Mudlark Media</b> · network ethos</p>
-      </article>
-
       <a class="a-card" href="/website/pages/articles/the-conclusion-came-first.html">
         <span class="a-kicker">11 Apr 2026</span>
         <h3 class="a-head">The Conclusion Came First.</h3>
@@ -908,11 +887,11 @@
         <p class="a-meta">By <b>L.&nbsp;V.&nbsp;Maestri</b> · <b>~30&nbsp;min</b></p>
       </a>
 
-      <a class="a-card" href="/website/pages/articles.html">
-        <span class="a-kicker">Archive</span>
-        <h3 class="a-head">See all articles.</h3>
-        <p class="a-deck">The full archive lives on the articles page.</p>
-        <p class="a-meta">By <b>L.&nbsp;V.&nbsp;Maestri</b> · Mudlark Media</p>
+      <a class="a-card" href="/website/pages/articles/someone-had-an-answer.html">
+        <span class="a-kicker">07 Apr 2026</span>
+        <h3 class="a-head">Someone Had an Answer.</h3>
+        <p class="a-deck">A hundred and fifty years of closing every legal door on workers and protesters, and what Nelson Mandela concluded when the last one shut.</p>
+        <p class="a-meta">By <b>L.&nbsp;V.&nbsp;Maestri</b> · <b>~4&nbsp;min</b></p>
       </a>
 
     </div>
@@ -931,14 +910,6 @@
       <div class="members-list">
         <div class="mem"><div class="nm">L.&nbsp;V.&nbsp;Maestri</div><div class="rl">Founder · Writer &amp; Editor</div></div>
         <div class="mem"><div class="nm">Matt&nbsp;Tranberg</div><div class="rl">Audio Visual Producer · Alberta, Canada</div></div>
-        <div class="mem"><div class="nm">— Open seat —</div><div class="rl">Researcher · public records</div></div>
-        <div class="mem"><div class="nm">— Open seat —</div><div class="rl">Editor · long form</div></div>
-        <div class="mem"><div class="nm">— Open seat —</div><div class="rl">Legal observer</div></div>
-        <div class="mem"><div class="nm">— Open seat —</div><div class="rl">Audio engineer</div></div>
-        <div class="mem"><div class="nm">— Open seat —</div><div class="rl">Visual archive</div></div>
-        <div class="mem"><div class="nm">— Open seat —</div><div class="rl">Web infrastructure</div></div>
-        <div class="mem"><div class="nm">— Open seat —</div><div class="rl">Translation</div></div>
-        <div class="mem"><div class="nm">— Open seat —</div><div class="rl">OSINT &amp; research</div></div>
       </div>
       <p class="members-note">
         We do not solicit qualifications. <a href="#contact">Reach out</a> with what motivates you and we will find a place for it.
