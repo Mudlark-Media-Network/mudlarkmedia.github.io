@@ -477,62 +477,25 @@
   .m-visual:hover h4 { color: var(--pink); }
 
   /* ============================================================
-     BIBLIOGRAPHY
-     ============================================================ */
-  /* Papers — citation list */
-  .papers { display: flex; flex-direction: column; }
-  .paper {
-    display: grid;
-    grid-template-columns: 60px 1fr auto;
-    gap: 20px;
-    padding: 20px 0;
-    border-bottom: 1px solid var(--rule);
-    align-items: baseline;
-  }
-  .paper:first-child { padding-top: 4px; }
-  .paper .yr {
-    font-family: var(--mono); font-size: 14px;
-    color: var(--green); font-variant-numeric: tabular-nums;
-    letter-spacing: 0.04em;
-  }
-  .paper .cite {
-    font-family: var(--serif-b); font-size: 14.5px;
-    line-height: 1.45; color: var(--ink);
-  }
-  .paper .cite .au { font-style: italic; color: var(--ink-soft); }
-  .paper .cite .ti { color: var(--ink); }
-  .paper .cite .src { color: var(--ink-mute); font-style: italic; }
-  .paper .fmt {
-    font-family: var(--mono); font-size: 10px;
-    letter-spacing: 0.12em; text-transform: uppercase;
-    color: var(--ink-mute);
-    padding: 3px 7px;
-    border: 1px solid var(--rule-on);
-    white-space: nowrap;
-    align-self: center;
-  }
-  .paper .fmt.pdf  { color: var(--rust);  border-color: rgba(221,94,44,0.35); }
-  .paper .fmt.html { color: var(--blue);  border-color: rgba(79,149,204,0.35); }
-  .paper .fmt.book { color: var(--gold);  border-color: rgba(232,178,58,0.35); }
-
-  /* ============================================================
      FOOTER
      ============================================================ */
   footer { border-top: 1px solid var(--rule); padding: 48px var(--pad-x) 40px; margin-top: 80px; }
   .foot-inner {
     max-width: var(--max-w); margin: 0 auto;
-    display: flex; justify-content: space-between; align-items: baseline;
+    display: flex; justify-content: space-between; align-items: flex-end;
     gap: 24px; flex-wrap: wrap;
   }
+  .foot-id { display: flex; flex-direction: column; gap: 14px; }
   .foot-brand { font-family: var(--sans); font-size: clamp(22px, 2.2vw, 28px); letter-spacing: -0.01em; }
   .foot-tag {
     font-family: var(--mono); font-size: 11px;
     letter-spacing: 0.12em; text-transform: uppercase;
     color: var(--ink-soft);
   }
-  .foot-links { list-style: none; display: flex; flex-wrap: wrap; gap: 8px 26px; font-family: var(--sans); font-size: 14px; }
-  .foot-links a { color: var(--ink); transition: color 0.15s; }
-  .foot-links a:hover { color: var(--gold); }
+  .foot-links { list-style: none; display: flex; gap: 18px; }
+  .foot-links a { display: block; color: var(--ink-soft); transition: color 0.15s, transform 0.15s; }
+  .foot-links a:hover { color: var(--gold); transform: translateY(-2px); }
+  .foot-links svg { display: block; width: 20px; height: 20px; fill: currentColor; }
 
   /* ============================================================
      POPUP-DRIVEN OVERLAYS
@@ -697,8 +660,6 @@
     .members-list { grid-template-columns: 1fr; }
     .nav { gap: 4px 22px; font-size: 13.5px; }
     .sec-head { flex-wrap: wrap; }
-    .paper { grid-template-columns: 50px 1fr; }
-    .paper .fmt { grid-column: 2; justify-self: start; margin-top: 6px; }
   }
 
   /* ============================================================
@@ -862,26 +823,6 @@
   .m-audio:hover .m-art .bar:nth-child(even) { transform: scaleY(0.85); }
 
   /* ============================================================
-     INTERACTION  —  Papers: hover slide + format badge fills
-     ============================================================ */
-  .paper {
-    transition: padding-left 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
-  .paper:hover { padding-left: 6px; }
-  .paper .fmt {
-    transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
-  }
-  .paper .fmt.pdf:hover  { background: color-mix(in srgb, transparent 85%, var(--rust));  border-color: var(--rust); }
-  .paper .fmt.html:hover { background: color-mix(in srgb, transparent 85%, var(--blue));  border-color: var(--blue); }
-  .paper .fmt.book:hover { background: color-mix(in srgb, transparent 85%, var(--gold));  border-color: var(--gold); }
-  .paper .yr {
-    display: inline-block;
-    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-    transform-origin: left center;
-  }
-  .paper:hover .yr { transform: scale(1.1); }
-
-  /* ============================================================
      INTERACTION  —  All section "all" links: refined
      ============================================================ */
   .sec-head .all {
@@ -1034,42 +975,6 @@
 
 
     </div>
-  </section>
-
-  <!-- ============================== BIBLIOGRAPHY ============================== -->
-  <section data-section="bibliography" data-section-label="Bibliography" style="--sec: var(--c-6); --sec-heading: var(--c-6); --sec-bg-alpha: 0; --sec-box-alpha: 0;" class="wrap">
-
-    <div>
-      <div class="sec-head h-green">
-        <h2>Academic &amp; Cited</h2>
-        <span class="grow"></span>
-      </div>
-
-      <div class="papers">
-        <div class="paper">
-          <span class="yr">1990</span>
-          <span class="cite"><span class="au">Kunda, Z.</span> <span class="ti">The case for motivated reasoning.</span> <span class="src">Psychological Bulletin, 108(3), 480–498.</span></span>
-        </div>
-        <div class="paper">
-          <span class="yr">1998</span>
-          <span class="cite"><span class="au">Nickerson, R.&nbsp;S.</span> <span class="ti">Confirmation bias: a ubiquitous phenomenon in many guises.</span> <span class="src">Review of General Psychology, 2(2), 175–220.</span></span>
-        </div>
-        <div class="paper">
-          <span class="yr">1999</span>
-          <span class="cite"><span class="au">Heuer, R.&nbsp;J.</span> <span class="ti">Psychology of Intelligence Analysis.</span> <span class="src">CIA Center for the Study of Intelligence.</span></span>
-        </div>
-        <div class="paper">
-          <span class="yr">1991</span>
-          <span class="cite"><span class="au">Habermas, J.</span> <span class="ti">The Structural Transformation of the Public Sphere.</span> <span class="src">MIT Press (trans. Burger &amp; Lawrence).</span></span>
-        </div>
-        <div class="paper">
-          <span class="yr">1849</span>
-          <span class="cite"><span class="au">Thoreau, H.&nbsp;D.</span> <span class="ti">Resistance to Civil Government.</span> <span class="src">Æsthetic Papers (Boston).</span></span>
-        </div>
-      </div>
-    </div>
-
-
   </section>
 
 </main>
