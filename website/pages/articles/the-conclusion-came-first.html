@@ -3,17 +3,6 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<script>
-(function(){
-  try {
-    var t = localStorage.getItem('mudlark-theme');
-    if (!t) return;
-    var vars = JSON.parse(t);
-    var el = document.documentElement;
-    Object.keys(vars).forEach(function(k){ el.style.setProperty(k, vars[k]); });
-  } catch(e) {}
-})();
-</script>
 <link rel="stylesheet" href="../../site.css">
 <title>The Conclusion Came First &mdash; Mudlark Media</title>
 <meta name="description" content="How Brandy Zadrozny uses her investigative and writing skills to write opinion pieces instead, at the cost of the people her work is supposed to protect.">

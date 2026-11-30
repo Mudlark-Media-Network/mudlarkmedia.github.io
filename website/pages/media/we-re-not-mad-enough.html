@@ -15,17 +15,6 @@
 <title>We're Not Mad Enough &mdash; Mudlark Media</title>
 <meta name="description" content="Original composition by Matt Tranberg for the Mudlark Media network.">
 
-<script>
-(function(){
-  try {
-    var t = localStorage.getItem('mudlark-theme');
-    if (!t) return;
-    var vars = JSON.parse(t);
-    var el = document.documentElement;
-    Object.keys(vars).forEach(function(k){ el.style.setProperty(k, vars[k]); });
-  } catch(e) {}
-})();
-</script>
 <link rel="stylesheet" href="../../site.css">
 
 <style>

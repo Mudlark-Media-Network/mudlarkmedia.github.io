@@ -7,34 +7,27 @@
 
      data-site-chrome="bg"      → fixed background pattern
      data-site-chrome="header"  → masthead + primary nav
-     data-site-chrome="footer"  → simple two-line footer
-
-   Pages with bespoke chrome (home's rich footer + editor, the
-   Mind Map's full-screen shell) simply omit the mount they want
-   to keep hand-authored.
-
-   NOTE: the localStorage theme-restore snippet stays inline in
-   each page's <head> — it must run before first paint. It is not
-   part of this file on purpose.
+     data-site-chrome="footer"  → footer: brand, social links, tagline
    ============================================================ */
 (function () {
   'use strict';
 
-  // Single source of truth for the primary navigation. Add a tool
-  // or section here and every page picks it up on next load.
+  // Single source of truth for the primary navigation.
   var NAV = [
     { label: 'Network Ethos', href: '/website/pages/ethos.html' },
     { label: 'Articles',      href: '/website/pages/articles.html' },
-    { label: 'Tools',         href: '/website/pages/tools.html' },
-    { label: 'Media',         href: '/website/pages/media.html' },
-    { label: 'Contact',       href: '/website/pages/contact.html' }
+    { label: 'Media',         href: '/website/pages/media.html' }
+  ];
+
+  // How to reach the network: shown in the footer of every page.
+  var SOCIAL = [
   ];
 
   var BRAND = 'MUDLARK MEDIA';
   var TAGLINE = 'Volunteer. Zero-fund. Public domain.';
 
   // Normalise a path to its bare page name for current-page matching.
-  // "/website/pages/articles/cited.html" → matches the Articles section.
+  // "/website/pages/articles/foo.html" → matches the Articles section.
   function currentPath() {
     var p = location.pathname;
     // GitHub Pages may serve extensionless URLs; add .html for comparison.
@@ -54,7 +47,7 @@
     var itemSection = sectionOf(item.href);
     // Exact page, or any page inside the section's subtree
     // (e.g. /pages/articles/foo.html highlights "Articles";
-    //  /pages/tools/mindmap.html highlights "Tools").
+    //  /pages/media/foo.html highlights "Media").
     if (here === item.href) return true;
     return hereSection === itemSection ||
            here.indexOf('/pages/' + itemSection + '/') !== -1;
@@ -97,10 +90,14 @@
   }
 
   function renderFooter(mount) {
+    var links = SOCIAL.map(function (s) {
+      return '<li><a href="' + s.href + '" rel="me noopener" target="_blank">' + s.label + '</a></li>';
+    }).join('');
     mount.outerHTML =
-      '<footer>' +
+      '<footer id="contact">' +
         '<div class="foot-inner">' +
           '<span class="foot-brand">Mudlark Media</span>' +
+          (links ? '<ul class="foot-links" aria-label="Contact">' + links + '</ul>' : '') +
           '<span class="foot-tag">' + TAGLINE + '</span>' +
         '</div>' +
       '</footer>';

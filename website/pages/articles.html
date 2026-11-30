@@ -24,17 +24,6 @@
 <title>Articles &mdash; Mudlark Media</title>
 <meta name="description" content="The Mudlark Media articles archive. Long-form investigative pieces.">
 
-<script>
-(function(){
-  try {
-    var t = localStorage.getItem('mudlark-theme');
-    if (!t) return;
-    var vars = JSON.parse(t);
-    var el = document.documentElement;
-    Object.keys(vars).forEach(function(k){ el.style.setProperty(k, vars[k]); });
-  } catch(e) {}
-})();
-</script>
 <link rel="stylesheet" href="../site.css">
 
 <style>
@@ -79,24 +68,6 @@
 /* Sections strip — series and in-progress areas that live alongside the
    article archive. Placeholder home for OpSec + Psychological Warfare until
    the archive grows real categories. */
-.sections { margin-top: 56px; }
-.sections-label {
-  font-family: var(--mono); font-size: 11px;
-  letter-spacing: 0.12em; text-transform: uppercase;
-  color: var(--ink-mute); margin-bottom: 18px;
-}
-.section-link {
-  display: block; padding: 16px 0;
-  border-bottom: 1px solid var(--rule);
-}
-.section-link:first-of-type { border-top: 1px solid var(--rule); }
-.section-link:hover .section-name { color: var(--accent, var(--rust)); }
-.section-name {
-  font-family: var(--serif-d); font-weight: 500;
-  font-size: clamp(19px, 2vw, 25px); letter-spacing: -0.015em;
-  margin-bottom: 4px; transition: color 0.15s;
-}
-.section-desc { font-family: var(--serif-b); font-size: 14px; color: var(--ink-soft); max-width: 62ch; }
 </style>
 </head>
 <body>
@@ -146,19 +117,6 @@
 
   </section>
 
-  <section class="wrap sections">
-    <p class="sections-label">Series &amp; Sections</p>
-
-    <a class="section-link" href="/website/pages/psychological-warfare.html" style="--accent: var(--c-5);">
-      <div class="section-name">Psychological Warfare</div>
-      <p class="section-desc">A case-file series dissecting the tactics powerful actors use to admit nothing while appearing to admit everything.</p>
-    </a>
-
-    <a class="section-link" href="/website/pages/opsec.html" style="--accent: var(--c-3);">
-      <div class="section-name">Digital OpSec</div>
-      <p class="section-desc">Operational-security guidance for survivors, sources, and the reporters working with them. Under construction.</p>
-    </a>
-  </section>
 
 </main>
 
