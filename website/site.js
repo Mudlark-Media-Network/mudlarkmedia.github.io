@@ -21,6 +21,8 @@
 
   // How to reach the network: shown in the footer of every page.
   var SOCIAL = [
+    { label: 'Substack', href: 'https://leomaestri.substack.com/' },
+    { label: 'Threads',  href: 'https://www.threads.com/@snowmason' }
   ];
 
   var BRAND = 'MUDLARK MEDIA';
