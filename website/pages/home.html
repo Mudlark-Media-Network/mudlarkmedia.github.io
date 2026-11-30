@@ -236,36 +236,15 @@
     align-items: start;
   }
   .lead-fig {
+    display: block;
     position: relative;
-    aspect-ratio: 5 / 4;
+    aspect-ratio: 16 / 9;
     background: var(--bg-surf);
+    overflow: hidden;
   }
-  .lead-fig .stamp {
-    position: absolute; top: 16px; left: 16px;
-    font-family: var(--mono); font-size: 10.5px;
-    letter-spacing: 0.08em; text-transform: uppercase;
-    color: var(--pink);
-    padding: 4px 8px;
-    background: rgba(19, 18, 16, 0.7);
-    backdrop-filter: blur(2px);
-  }
-  .lead-fig .cap {
-    position: absolute; bottom: 16px; left: 16px; right: 16px;
-    display: flex; justify-content: space-between;
-    font-family: var(--mono); font-size: 10.5px;
-    color: var(--ink-soft); letter-spacing: 0.05em;
-    text-transform: uppercase;
-  }
+  .lead-fig img { display: block; width: 100%; height: 100%; object-fit: cover; }
 
   .lead-text { padding-top: 6px; }
-  .lead-kicker {
-    font-family: var(--mono); font-size: 11.5px;
-    letter-spacing: 0.12em; text-transform: uppercase;
-    color: var(--pink);
-    margin-bottom: 20px;
-  }
-  .lead-kicker .sep { color: var(--ink-mute); margin: 0 10px; }
-  .lead-kicker .id { color: var(--ink-soft); }
   .lead-head {
     font-family: var(--serif-d);
     font-weight: 500;
@@ -297,17 +276,6 @@
   }
   .lead-meta .who { color: var(--ink); }
   .lead-meta .sep { color: var(--ink-mute); margin: 0 8px; }
-  .lead-tags {
-    display: flex; gap: 18px; flex-wrap: wrap;
-    font-family: var(--mono); font-size: 11px;
-    letter-spacing: 0.08em; text-transform: uppercase;
-    color: var(--ink-soft); margin-bottom: 24px;
-  }
-  .lead-tags span::before { content: '['; margin-right: 2px; }
-  .lead-tags span::after  { content: ']'; margin-left: 2px; }
-  .lead-tags .t1::before, .lead-tags .t1::after { color: var(--pink); }
-  .lead-tags .t2::before, .lead-tags .t2::after { color: var(--rust); }
-  .lead-tags .t3::before, .lead-tags .t3::after { color: var(--gold); }
 
   .lead-go {
     display: inline-flex; align-items: center; gap: 10px;
@@ -592,7 +560,6 @@
     pointer-events: none;
   }
   /* Per-slot gradient flavor */
-  [data-slot="lead-figure"]::after        { background: linear-gradient(135deg, var(--c-5), var(--c-2)); }
   [data-slot="media-music-art"]::after    { background: linear-gradient(135deg, var(--c-4), var(--c-7)); }
   [data-slot="media-video-art"]::after    { background: linear-gradient(135deg, var(--c-1), var(--c-2)); }
   [data-slot="media-audio-art"]::after    { background: linear-gradient(135deg, var(--c-3), var(--c-7)); }
@@ -626,14 +593,6 @@
     background:
       linear-gradient(135deg, color-mix(in srgb, transparent 82%, var(--c-1)), transparent 70%),
       repeating-linear-gradient(90deg, transparent 0 11px, color-mix(in srgb, transparent 97%, var(--c-9)) 11px 12px),
-      var(--bg-surf);
-  }
-
-  /* Crosshatch — diagonal woven lines */
-  [data-slot].art-hatch {
-    background:
-      repeating-linear-gradient( 45deg, transparent 0 7px, color-mix(in srgb, transparent 94%, var(--c-9)) 7px 8px),
-      repeating-linear-gradient(-45deg, transparent 0 7px, color-mix(in srgb, transparent 94%, var(--c-9)) 7px 8px),
       var(--bg-surf);
   }
 
@@ -692,13 +651,10 @@
   /* ============================================================
      FLOURISH  —  Matted frame around figures (cinema/museum look)
      ============================================================ */
-  .lead-fig,
   .m-art {
     outline: 1px solid var(--rule-on);
     outline-offset: 8px;
   }
-  /* ensure the matted frame doesn't visually collide with the .stamp */
-  .lead-fig { isolation: isolate; }
 
   /* ============================================================
      INTERACTION  —  Nav dot glow halo on hover
@@ -743,19 +699,6 @@
     display: inline-block;
   }
   .lead-go:hover .arr { transform: translateX(4px); }
-
-  /* ============================================================
-     INTERACTION  —  Article tags fill on hover
-     ============================================================ */
-  .lead-tags span {
-    transition: color 0.2s ease, background 0.2s ease;
-    padding: 2px 6px;
-    margin: -2px -6px;
-  }
-  .lead-tags span:hover { color: var(--ink); }
-  .lead-tags .t1:hover { background: color-mix(in srgb, transparent 80%, var(--pink)); }
-  .lead-tags .t2:hover { background: color-mix(in srgb, transparent 80%, var(--rust)); }
-  .lead-tags .t3:hover { background: color-mix(in srgb, transparent 80%, var(--gold)); }
 
   /* ============================================================
      INTERACTION  —  Article cards: lift + colored glow + accent grows
@@ -838,13 +781,9 @@
   <section data-section="lead" data-section-label="Lead" style="--sec: var(--c-2); --sec-heading: var(--c-5); --sec-bg-alpha: 0; --sec-box-alpha: 0.16;" class="lead wrap">
     <div class="lead-inner">
 
-      <figure class="lead-fig art-hatch" data-slot="lead-figure" data-slot-purpose="Lead figure — document map" aria-label="Figure placeholder" style="aspect-ratio: 16 / 9;">
-        <span class="stamp">Figure A — document map</span>
-        <span class="cap">
-          <span>Timeline &amp; evidence appendix</span>
-          <span>2025–2026</span>
-        </span>
-      </figure>
+      <a class="lead-fig" href="/website/pages/articles/fallout-troy-barile-simleness.html" tabindex="-1" aria-hidden="true">
+        <img src="/website/pages/articles/article-images/000_fallout-cover-new-records-found.png" alt="" width="782" height="440">
+      </a>
 
       <div class="lead-text">
         <h1 class="lead-head">My <em>Fallout</em> with Troy Barile-Simleness.</h1>
@@ -853,8 +792,6 @@
         </p>
         <p class="lead-meta">
           <span class="who">By L.&nbsp;V.&nbsp;Maestri</span>
-          <span class="sep">·</span>
-          ~50 min read
           <span class="sep">·</span>
           posted 04 May 2026
         </p>
@@ -878,20 +815,20 @@
         <span class="a-kicker">25 Apr 2026</span>
         <h3 class="a-head">The Horrors Were Always Real.</h3>
         <p class="a-deck">How bad actors have led the world astray about the story of Sascha Barros (THEY/THEM) </p>
-        <p class="a-meta">By <b>L.&nbsp;V.&nbsp;Maestri</b> · <b>~90&nbsp;min</b></p>
+        <p class="a-meta">By <b>L.&nbsp;V.&nbsp;Maestri</b></p>
       </a>
 
       <a class="a-card" href="/website/pages/articles/the-conclusion-came-first.html">
         <span class="a-kicker">11 Apr 2026</span>
         <h3 class="a-head">The Conclusion Came First.</h3>
         <p class="a-deck">How Brandy Zadrozny uses her investigative and writing skills to write opinion pieces instead — at the cost of victims.</p>
-        <p class="a-meta">By <b>L.&nbsp;V.&nbsp;Maestri</b> · <b>~30&nbsp;min</b></p>
+        <p class="a-meta">By <b>L.&nbsp;V.&nbsp;Maestri</b></p>
       </a>
 
       <a class="a-card" href="/website/pages/articles/someone-had-an-answer.html">
         <span class="a-kicker">07 Apr 2026</span>
         <h3 class="a-head">Someone Had an Answer.</h3>
-        <p class="a-meta">By <b>L.&nbsp;V.&nbsp;Maestri</b> · <b>~4&nbsp;min</b></p>
+        <p class="a-meta">By <b>L.&nbsp;V.&nbsp;Maestri</b></p>
       </a>
 
     </div>
