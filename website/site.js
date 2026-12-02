@@ -14,10 +14,10 @@
 
   // Single source of truth for the primary navigation.
   var NAV = [
-    { label: 'Ethos',    href: '/website/pages/ethos.html' },
     { label: 'Articles', href: '/website/pages/articles.html' },
     { label: 'Papers',   href: '/website/pages/papers.html' },
-    { label: 'Media',    href: '/website/pages/media.html' }
+    { label: 'Media',    href: '/website/pages/media.html' },
+    { label: 'Ethos',    href: '/website/pages/ethos.html' }
   ];
 
   // How to reach the network: icons under the footer wordmark on every page.

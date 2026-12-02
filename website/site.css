@@ -11,23 +11,23 @@
 }
 @font-face {
   font-family: 'Public Sans';
-  src: url('Style Guide/Fonts/Public_Sans/static/PublicSans-Regular.ttf') format('truetype');
-  font-weight: 100 1000; font-style: normal; font-display: swap;
-}
-@font-face {
-  font-family: 'Public Sans';
-  src: url('Style Guide/Fonts/Public_Sans/static/PublicSans-Italic.ttf') format('truetype');
-  font-weight: 100 1000; font-style: italic; font-display: swap;
-}
-@font-face {
-  font-family: 'Orbitron';
-  src: url('Style Guide/Fonts/Orbitron/static/Orbitron-Regular.ttf') format('truetype');
+  src: url('Style Guide/Fonts/Public_Sans/PublicSans-VariableFont_wght.ttf') format('truetype');
   font-weight: 100 900; font-style: normal; font-display: swap;
 }
 @font-face {
+  font-family: 'Public Sans';
+  src: url('Style Guide/Fonts/Public_Sans/PublicSans-Italic-VariableFont_wght.ttf') format('truetype');
+  font-weight: 100 900; font-style: italic; font-display: swap;
+}
+@font-face {
+  font-family: 'Orbitron';
+  src: url('Style Guide/Fonts/Orbitron/Orbitron-VariableFont_wght.ttf') format('truetype');
+  font-weight: 400 900; font-style: normal; font-display: swap;
+}
+@font-face {
   font-family: 'Azeret Mono';
-  src: url('Style Guide/Fonts/Azeret_Mono/static/AzeretMono-Regular.ttf') format('truetype');
-  font-weight: 300 700; font-style: normal; font-display: swap;
+  src: url('Style Guide/Fonts/Azeret_Mono/AzeretMono-VariableFont_wght.ttf') format('truetype');
+  font-weight: 100 900; font-style: normal; font-display: swap;
 }
 
 /* ── DESIGN TOKENS ── */

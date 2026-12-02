@@ -10,12 +10,12 @@
 <meta property="og:title"       content="Mudlark Media Network">
 <meta property="og:description" content="A zero-fund, volunteer-run independent media network.">
 <meta property="og:url"         content="https://www.mudlarkmedia.net/website/pages/home.html">
-<meta property="og:image"       content="https://www.mudlarkmedia.net/og-image.svg">
+<meta property="og:image"       content="https://www.mudlarkmedia.net/og-image.png">
 <!-- Twitter Card -->
 <meta name="twitter:card"        content="summary_large_image">
 <meta name="twitter:title"       content="Mudlark Media Network">
 <meta name="twitter:description" content="A zero-fund, volunteer-run independent media network.">
-<meta name="twitter:image"       content="https://www.mudlarkmedia.net/og-image.svg">
+<meta name="twitter:image"       content="https://www.mudlarkmedia.net/og-image.png">
 <!-- Favicon, icons, theme -->
 <link rel="icon"             href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/favicon.svg">
@@ -27,30 +27,27 @@
   @font-face {
     font-family: 'Michroma';
     src: url('../Style Guide/Fonts/Michroma/Michroma-Regular.ttf') format('truetype');
-    font-weight: 100 1000;
-    font-style: normal;
-    font-display: swap;
+    font-weight: 100 1000; font-style: normal; font-display: swap;
   }
   @font-face {
     font-family: 'Public Sans';
-    src: url('../Style Guide/Fonts/Public_Sans/static/PublicSans-Regular.ttf') format('truetype');
-    font-weight: 100 1000;
-    font-style: italic;
-    font-display: swap;
+    src: url('../Style Guide/Fonts/Public_Sans/PublicSans-VariableFont_wght.ttf') format('truetype');
+    font-weight: 100 900; font-style: normal; font-display: swap;
+  }
+  @font-face {
+    font-family: 'Public Sans';
+    src: url('../Style Guide/Fonts/Public_Sans/PublicSans-Italic-VariableFont_wght.ttf') format('truetype');
+    font-weight: 100 900; font-style: italic; font-display: swap;
   }
   @font-face {
     font-family: 'Orbitron';
-    src: url('../Style Guide/Fonts/Orbitron/static/Orbitron-Regular.ttf') format('truetype');
-    font-weight: 100 900;
-    font-style: normal;
-    font-display: swap;
+    src: url('../Style Guide/Fonts/Orbitron/Orbitron-VariableFont_wght.ttf') format('truetype');
+    font-weight: 400 900; font-style: normal; font-display: swap;
   }
   @font-face {
     font-family: 'Azeret Mono';
-    src: url('../Style Guide/Fonts/Azeret_Mono/static/AzeretMono-Regular.ttf') format('truetype');
-    font-weight: 300 700;
-    font-style: normal;
-    font-display: swap;
+    src: url('../Style Guide/Fonts/Azeret_Mono/AzeretMono-VariableFont_wght.ttf') format('truetype');
+    font-weight: 100 900; font-style: normal; font-display: swap;
   }
 
   :root {
@@ -63,6 +60,7 @@
     --blue:      var(--c-4);
     --pink:      var(--c-5);
     --green:     var(--c-6);
+    --accent:    var(--c-2);   /* nav dots, as on every other page */
 
     --bg:        var(--c-7);
     --bg-up:     color-mix(in srgb, var(--c-7) 88%, var(--c-9) 12%);
